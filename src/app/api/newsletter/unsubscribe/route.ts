@@ -5,18 +5,21 @@ import {
   getClientIp,
   getPublicSiteOrigin,
 } from "@/lib/core";
+import { unsubscribeNewsletterSchema } from "@/validation/newsletter";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const origin = getPublicSiteOrigin();
-  const token = searchParams.get("token")?.trim();
+  const parsed = unsubscribeNewsletterSchema.safeParse({
+    token: searchParams.get("token") ?? "",
+  });
 
-  if (!token) {
+  if (!parsed.success) {
     return NextResponse.redirect(new URL("/newsletter/unsubscribe?status=invalid", origin));
   }
 
   const target = new URL("/newsletter/unsubscribe", origin);
-  target.searchParams.set("token", token);
+  target.searchParams.set("token", parsed.data.token);
   return NextResponse.redirect(target);
 }
 
@@ -50,7 +53,8 @@ export async function POST(request: Request) {
     }
   }
 
-  if (!token) {
+  const parsed = unsubscribeNewsletterSchema.safeParse({ token });
+  if (!parsed.success) {
     return NextResponse.redirect(new URL("/newsletter/unsubscribe?status=invalid", origin), {
       status: 303,
     });
@@ -58,7 +62,7 @@ export async function POST(request: Request) {
 
   try {
     const subscriber = await prisma.newsletterSubscriber.findUnique({
-      where: { unsubscribeToken: token },
+      where: { unsubscribeToken: parsed.data.token },
       select: { id: true },
     });
 

@@ -5,6 +5,7 @@ import {
   ISO_DATETIME_REGEX,
   SAFE_TEXT_REGEX,
   SAFE_URL_OR_PATH_REGEX,
+  optionalPhoneFieldSchema,
 } from "./patterns";
 
 export const createEventSchema = z.object({
@@ -69,15 +70,25 @@ export const createEventSchema = z.object({
       "Date de fin invalide."
     ),
   capacity: z
-    .union([
-      z.number().int().positive("La capacité doit être positive.").max(10000),
-      z.null(),
-    ])
+    .number({
+      error: () => "La capacité doit être un nombre entier positif.",
+    })
+    .int("La capacité doit être un nombre entier.")
+    .positive("La capacité doit être positive (au moins 1 place).")
+    .max(10000, "La capacité ne peut pas dépasser 10 000 places.")
+    .nullable()
     .optional(),
   published: z.boolean().default(true),
+  isPast: z.boolean().default(false),
 });
 
 export const updateEventSchema = createEventSchema.partial();
 
+export const registerForEventSchema = z.object({
+  eventId: z.string().trim().uuid("Identifiant d'événement invalide."),
+  phone: optionalPhoneFieldSchema,
+});
+
 export type CreateEventInput = z.input<typeof createEventSchema>;
 export type UpdateEventInput = z.input<typeof updateEventSchema>;
+export type RegisterForEventInput = z.input<typeof registerForEventSchema>;

@@ -20,6 +20,7 @@ import {
   FileText,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
+import { isEventPast } from "@/lib/core/events";
 import {
   createEventAction,
   updateEventAction,
@@ -34,6 +35,20 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { createEventSchema, updateEventSchema } from "@/validation/event";
+import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormCharCounter,
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  fieldSelectClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
 
 export interface EventAttendeeItem {
   id: string;
@@ -57,9 +72,11 @@ export interface AdminEventItem {
   imageUrl: string | null;
   startDateInput: string;
   endDateInput: string;
+  startDateIso: string;
   startDateFormatted: string;
   capacity: number | null;
   published: boolean;
+  isPast: boolean;
   createdById: string;
   registrations: EventAttendeeItem[];
 }
@@ -94,9 +111,12 @@ export function EventAdminList({
   const [endDate, setEndDate] = useState("");
   const [capacityStr, setCapacityStr] = useState("");
   const [published, setPublished] = useState(true);
+  const [isPast, setIsPast] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
   const [loading, setLoading] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -124,7 +144,9 @@ export function EventAdminList({
     setEndDate("");
     setCapacityStr("");
     setPublished(true);
+    setIsPast(false);
     setErrorMsg(null);
+    setFieldErrors({});
     setIsCreateOpen(true);
   };
 
@@ -141,11 +163,14 @@ export function EventAdminList({
     setEndDate(ev.endDateInput);
     setCapacityStr(ev.capacity !== null ? String(ev.capacity) : "");
     setPublished(ev.published);
+    setIsPast(ev.isPast);
     setErrorMsg(null);
+    setFieldErrors({});
   };
 
   const buildPayload = () => {
-    const parsedCap = capacityStr.trim() ? Number.parseInt(capacityStr.trim(), 10) : null;
+    const trimmedCap = capacityStr.trim();
+    const parsedCap = trimmedCap === "" ? null : Number(trimmedCap);
     return {
       title,
       description,
@@ -156,18 +181,22 @@ export function EventAdminList({
       imageUrl: imageUrl.trim() || undefined,
       startDate,
       endDate: endDate.trim() || undefined,
-      capacity: parsedCap && !Number.isNaN(parsedCap) ? parsedCap : null,
+      capacity: parsedCap,
       published,
+      isPast,
     };
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setFieldErrors({});
     const payload = buildPayload();
     const parsed = createEventSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -176,21 +205,30 @@ export function EventAdminList({
     setLoading(false);
     if (res.success) {
       setIsCreateOpen(false);
+      setFieldErrors({});
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 4000);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
-  const handleUpdate = async (e: React.FormEvent) => {
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingEvent) return;
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setFieldErrors({});
     const payload = buildPayload();
     const parsed = updateEventSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -199,10 +237,16 @@ export function EventAdminList({
     setLoading(false);
     if (res.success) {
       setEditingEvent(null);
+      setFieldErrors({});
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 4000);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -315,6 +359,15 @@ export function EventAdminList({
                     >
                       {ev.published ? "En ligne" : "Masqué"}
                     </span>
+                    {isEventPast({ isPast: ev.isPast, startDate: ev.startDateIso }, nowMs) ? (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                        Passé
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-[#836182]/10 text-[#6d4c6c] border-[#836182]/25 dark:bg-[#836182]/25 dark:text-[#f4e6ea] dark:border-[#836182]/40">
+                        À venir
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
@@ -416,9 +469,19 @@ export function EventAdminList({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="relative w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                {editingEvent ? "Modifier l'événement" : "Créer un événement"}
-              </h3>
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-[#836182]/10 border border-[#836182]/25 flex items-center justify-center text-[#836182]">
+                  <Calendar className="size-4" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    {editingEvent ? "Modifier l'événement" : "Créer un événement"}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Configurez la date, le lieu, la capacité et la visibilité de l&apos;événement
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -431,39 +494,48 @@ export function EventAdminList({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+            <FormValidationSummary fieldErrors={fieldErrors} serverError={errorMsg} />
 
             <form
               onSubmit={editingEvent ? handleUpdate : handleCreate}
+              noValidate
               className="space-y-4"
             >
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Titre de l&apos;événement *
+                <Label htmlFor="ev-title" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                  Titre de l&apos;événement <span className="text-red-500">*</span>
                 </Label>
                 <Input
+                  id="ev-title"
                   required
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "title"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.title)}
+                  aria-describedby={fieldErrors.title ? "ev-title-error" : undefined}
                   placeholder="ex: Forum de l'Entrepreneur de Ziguinchor"
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  className={fieldControlClass(Boolean(fieldErrors.title), "h-10")}
                 />
+                <FormFieldError id="ev-title-error" message={fieldErrors.title} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                  <Label htmlFor="ev-pole" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     Pôle associé
                   </Label>
                   <select
+                    id="ev-pole"
                     value={pole}
-                    onChange={(e) => setPole(e.target.value as "" | ProgramPoleKey)}
-                    className="w-full h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+                    onChange={(e) => {
+                      setPole(e.target.value as "" | ProgramPoleKey);
+                      setFieldErrors((prev) => clearFieldError(prev, "pole"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.pole)}
+                    aria-describedby={fieldErrors.pole ? "ev-pole-error" : undefined}
+                    className={fieldSelectClass(Boolean(fieldErrors.pole), "text-xs")}
                   >
                     <option value="">Transversal / Tous publics</option>
                     {(Object.keys(PROGRAM_POLES) as ProgramPoleKey[]).map((key) => (
@@ -472,59 +544,143 @@ export function EventAdminList({
                       </option>
                     ))}
                   </select>
+                  <FormFieldError id="ev-pole-error" message={fieldErrors.pole} />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                    Nombre de places max (optionnel)
+                  <Label htmlFor="ev-capacity" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Nombre de places max <span className="text-slate-400 font-normal">(optionnel)</span>
                   </Label>
                   <Input
+                    id="ev-capacity"
                     type="number"
                     min={1}
                     placeholder="ex: 60"
                     value={capacityStr}
-                    onChange={(e) => setCapacityStr(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    onChange={(e) => {
+                      setCapacityStr(e.target.value);
+                      setFieldErrors((prev) => clearFieldError(prev, "capacity"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.capacity)}
+                    aria-describedby={fieldErrors.capacity ? "ev-capacity-error" : undefined}
+                    className={fieldControlClass(Boolean(fieldErrors.capacity), "h-10")}
                   />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                    Date &amp; heure de début *
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    required
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                    Date &amp; heure de fin (optionnel)
-                  </Label>
-                  <Input
-                    type="datetime-local"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
-                  />
+                  <FormFieldError id="ev-capacity-error" message={fieldErrors.capacity} />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Lieu *
+                  Statut de l&apos;événement <span className="text-red-500">*</span>
+                </Label>
+                <div
+                  role="radiogroup"
+                  aria-label="Statut de l'événement"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={!isPast}
+                    onClick={() => {
+                      setIsPast(false);
+                      setFieldErrors((prev) => clearFieldError(prev, "isPast"));
+                    }}
+                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                      !isPast
+                        ? "border-[#836182] bg-[#836182]/10 dark:bg-[#836182]/20"
+                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 hover:border-slate-300"
+                    }`}
+                  >
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">
+                      À venir
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Affiché dans « À venir » et ouvert aux inscriptions
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={isPast}
+                    onClick={() => {
+                      setIsPast(true);
+                      setFieldErrors((prev) => clearFieldError(prev, "isPast"));
+                    }}
+                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                      isPast
+                        ? "border-[#836182] bg-[#836182]/10 dark:bg-[#836182]/20"
+                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 hover:border-slate-300"
+                    }`}
+                  >
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">
+                      Déjà passé
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Classé directement dans « Événements passés »
+                    </p>
+                  </button>
+                </div>
+                <FormFieldError id="ev-isPast-error" message={fieldErrors.isPast} />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="ev-startDate" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Date &amp; heure de début <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="ev-startDate"
+                    type="datetime-local"
+                    required
+                    value={startDate}
+                    onChange={(e) => {
+                      setStartDate(e.target.value);
+                      setFieldErrors((prev) => clearFieldError(prev, "startDate"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.startDate)}
+                    aria-describedby={fieldErrors.startDate ? "ev-startDate-error" : undefined}
+                    className={fieldControlClass(Boolean(fieldErrors.startDate), "h-10")}
+                  />
+                  <FormFieldError id="ev-startDate-error" message={fieldErrors.startDate} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="ev-endDate" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Date &amp; heure de fin <span className="text-slate-400 font-normal">(optionnel)</span>
+                  </Label>
+                  <Input
+                    id="ev-endDate"
+                    type="datetime-local"
+                    value={endDate}
+                    onChange={(e) => {
+                      setEndDate(e.target.value);
+                      setFieldErrors((prev) => clearFieldError(prev, "endDate"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.endDate)}
+                    aria-describedby={fieldErrors.endDate ? "ev-endDate-error" : undefined}
+                    className={fieldControlClass(Boolean(fieldErrors.endDate), "h-10")}
+                  />
+                  <FormFieldError id="ev-endDate-error" message={fieldErrors.endDate} />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="ev-location" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                  Lieu <span className="text-red-500">*</span>
                 </Label>
                 <Input
+                  id="ev-location"
                   required
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "location"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.location)}
+                  aria-describedby={fieldErrors.location ? "ev-location-error" : undefined}
+                  className={fieldControlClass(Boolean(fieldErrors.location), "h-10")}
                 />
+                <FormFieldError id="ev-location-error" message={fieldErrors.location} />
               </div>
 
               <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
@@ -532,7 +688,10 @@ export function EventAdminList({
                   id="ev-online"
                   type="checkbox"
                   checked={isOnline}
-                  onChange={(e) => setIsOnline(e.target.checked)}
+                  onChange={(e) => {
+                    setIsOnline(e.target.checked);
+                    setFieldErrors((prev) => clearFieldError(prev, "meetingUrl"));
+                  }}
                   className="size-4 accent-[#836182] cursor-pointer"
                 />
                 <Label htmlFor="ev-online" className="text-xs text-slate-800 dark:text-slate-200 cursor-pointer">
@@ -542,16 +701,23 @@ export function EventAdminList({
 
               {isOnline && (
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                  <Label htmlFor="ev-meetingUrl" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                     Lien de la réunion (Google Meet / Zoom)
                   </Label>
                   <Input
+                    id="ev-meetingUrl"
                     type="url"
                     placeholder="https://meet.google.com/..."
                     value={meetingUrl}
-                    onChange={(e) => setMeetingUrl(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    onChange={(e) => {
+                      setMeetingUrl(e.target.value);
+                      setFieldErrors((prev) => clearFieldError(prev, "meetingUrl"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.meetingUrl)}
+                    aria-describedby={fieldErrors.meetingUrl ? "ev-meetingUrl-error" : undefined}
+                    className={fieldControlClass(Boolean(fieldErrors.meetingUrl), "h-10")}
                   />
+                  <FormFieldError id="ev-meetingUrl-error" message={fieldErrors.meetingUrl} />
                 </div>
               )}
 
@@ -560,20 +726,35 @@ export function EventAdminList({
                 label="Visuel de l'événement (optionnel)"
                 folder="events"
                 value={imageUrl}
-                onChange={setImageUrl}
+                onChange={(url) => {
+                  setImageUrl(url);
+                  setFieldErrors((prev) => clearFieldError(prev, "imageUrl"));
+                }}
+                error={fieldErrors.imageUrl}
               />
 
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Description *
-                </Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="ev-description" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Description <span className="text-red-500">*</span>
+                  </Label>
+                  <FormCharCounter value={description} min={10} max={5000} />
+                </div>
                 <Textarea
+                  id="ev-description"
                   required
                   rows={4}
+                  placeholder="Décrivez le programme, les intervenants et le public visé (minimum 10 caractères)…"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "description"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.description)}
+                  aria-describedby={fieldErrors.description ? "ev-description-error" : undefined}
+                  className={fieldControlClass(Boolean(fieldErrors.description))}
                 />
+                <FormFieldError id="ev-description-error" message={fieldErrors.description} />
               </div>
 
               <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
@@ -585,7 +766,9 @@ export function EventAdminList({
                   className="size-4 accent-[#836182] cursor-pointer"
                 />
                 <Label htmlFor="ev-published" className="text-xs text-slate-800 dark:text-slate-200 cursor-pointer">
-                  Publier immédiatement (ouvert aux inscriptions)
+                  {isPast
+                    ? "Publier immédiatement (visible dans « Événements passés »)"
+                    : "Publier immédiatement (ouvert aux inscriptions)"}
                 </Label>
               </div>
 

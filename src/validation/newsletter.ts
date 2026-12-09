@@ -42,5 +42,17 @@ export const sendCampaignSchema = z.object({
   includeMembers: z.boolean().default(true),
 });
 
+export const unsubscribeNewsletterSchema = z.object({
+  token: z.string().trim().uuid("Jeton de désinscription invalide."),
+});
+
+export const updateNewsletterPrefSchema = z.object({
+  optIn: z.boolean({
+    error: () => "Préférence d'abonnement invalide.",
+  }),
+});
+
 export type SubscribeNewsletterInput = z.input<typeof subscribeNewsletterSchema>;
 export type SendCampaignInput = z.input<typeof sendCampaignSchema>;
+export type UnsubscribeNewsletterInput = z.input<typeof unsubscribeNewsletterSchema>;
+export type UpdateNewsletterPrefInput = z.input<typeof updateNewsletterPrefSchema>;

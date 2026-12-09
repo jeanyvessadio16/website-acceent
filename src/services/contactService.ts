@@ -5,6 +5,7 @@ export interface ContactServiceResult {
   success: boolean;
   message: string;
   data?: ContactFormData;
+  fieldErrors?: Record<string, string>;
 }
 
 interface ApiContactResponse {

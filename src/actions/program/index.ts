@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { getProgramBySlug } from "@/lib/constants/platform";
 import {
@@ -12,11 +11,7 @@ import {
   recordAuditLog,
   requireAdmin,
 } from "@/lib/core";
-
-const toggleProgramActiveSchema = z.object({
-  slug: z.string().trim().min(1, "Programme requis."),
-  active: z.boolean(),
-});
+import { toggleProgramActiveSchema } from "@/validation/program";
 
 export async function toggleProgramActiveAction(input: {
   slug: string;

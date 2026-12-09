@@ -35,7 +35,14 @@ export const partnerSchema = z.object({
         !val || val === "#" || (SAFE_URL_OR_PATH_REGEX.test(val) && isSafeUrl(val)),
       "L'URL du site web est invalide."
     ),
-  displayOrder: z.number().int().min(0).max(1000).default(0),
+  displayOrder: z
+    .number({
+      error: () => "L'ordre d'affichage doit être un nombre entier.",
+    })
+    .int("L'ordre d'affichage doit être un nombre entier.")
+    .min(0, "L'ordre d'affichage doit être positif ou nul.")
+    .max(1000, "L'ordre d'affichage ne peut pas dépasser 1000.")
+    .default(0),
   active: z.boolean().default(true),
 });
 
@@ -77,8 +84,22 @@ export const testimonialSchema = z.object({
       (val) => !val || (SAFE_URL_OR_PATH_REGEX.test(val) && isSafeUrl(val)),
       "L'URL de l'avatar est invalide."
     ),
-  rating: z.number().int().min(1).max(5).default(5),
-  displayOrder: z.number().int().min(0).max(1000).default(0),
+  rating: z
+    .number({
+      error: () => "La note doit être comprise entre 1 et 5.",
+    })
+    .int("La note doit être un nombre entier.")
+    .min(1, "La note minimale est de 1 étoile.")
+    .max(5, "La note maximale est de 5 étoiles.")
+    .default(5),
+  displayOrder: z
+    .number({
+      error: () => "L'ordre d'affichage doit être un nombre entier.",
+    })
+    .int("L'ordre d'affichage doit être un nombre entier.")
+    .min(0, "L'ordre d'affichage doit être positif ou nul.")
+    .max(1000, "L'ordre d'affichage ne peut pas dépasser 1000.")
+    .default(0),
   active: z.boolean().default(true),
 });
 

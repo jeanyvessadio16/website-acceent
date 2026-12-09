@@ -287,7 +287,9 @@ export async function GET(request: NextRequest) {
         (a) => a.status === "PENDING" || a.status === "REVIEWING"
       ).length,
       totalAppsCount: apps.length,
-      upcomingEventsCount: events.filter((e) => e.published && e.startDate >= now).length,
+      upcomingEventsCount: events.filter(
+        (e) => e.published && !e.isPast && e.startDate >= now
+      ).length,
       resourcesCount,
       subscribersCount,
     },

@@ -1678,6 +1678,7 @@ export const EventScalarFieldEnum = {
   endDate: 'endDate',
   capacity: 'capacity',
   published: 'published',
+  isPast: 'isPast',
   createdById: 'createdById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

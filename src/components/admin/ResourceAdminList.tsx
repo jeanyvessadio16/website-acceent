@@ -10,7 +10,6 @@ import {
   X,
   Loader2,
   CheckCircle2,
-  AlertCircle,
   ExternalLink,
   Globe,
   GlobeOff,
@@ -33,6 +32,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { DocumentUploader } from "@/components/shared/DocumentUploader";
 import { createResourceSchema, updateResourceSchema } from "@/validation/resource";
+import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormCharCounter,
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  fieldSelectClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
 
 export interface AdminResourceItem {
   id: string;
@@ -81,6 +94,7 @@ export function ResourceAdminList({
 
   const [loading, setLoading] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -107,6 +121,7 @@ export function ResourceAdminList({
     setFileSize("");
     setPublished(true);
     setErrorMsg(null);
+    setFieldErrors({});
     setIsCreateOpen(true);
   };
 
@@ -121,11 +136,14 @@ export function ResourceAdminList({
     setFileSize(r.fileSize || "");
     setPublished(r.published);
     setErrorMsg(null);
+    setFieldErrors({});
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setFieldErrors({});
 
     const payload = {
       title,
@@ -143,7 +161,8 @@ export function ResourceAdminList({
       : createResourceSchema.safeParse(payload);
 
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -156,10 +175,16 @@ export function ResourceAdminList({
     if (res.success) {
       setIsCreateOpen(false);
       setEditingRes(null);
+      setFieldErrors({});
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 4000);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -339,9 +364,19 @@ export function ResourceAdminList({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="relative w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                {editingRes ? "Modifier la ressource" : "Ajouter une ressource pédagogique"}
-              </h3>
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-[#836182]/10 border border-[#836182]/25 flex items-center justify-center text-[#836182]">
+                  <BookOpen className="size-4" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    {editingRes ? "Modifier la ressource" : "Ajouter une ressource pédagogique"}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Mettez un guide, modèle ou document à disposition des membres
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -354,34 +389,44 @@ export function ResourceAdminList({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+            <FormValidationSummary fieldErrors={fieldErrors} serverError={errorMsg} />
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Titre de la ressource *
+                <Label htmlFor="res-title" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                  Titre de la ressource <span className="text-red-500">*</span>
                 </Label>
                 <Input
+                  id="res-title"
                   required
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "title"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.title)}
+                  aria-describedby={fieldErrors.title ? "res-title-error" : undefined}
                   placeholder="ex: Guide du Business Model Canvas — ACCEENT Incub"
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  className={fieldControlClass(Boolean(fieldErrors.title), "h-10")}
                 />
+                <FormFieldError id="res-title-error" message={fieldErrors.title} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">Pôle *</Label>
+                  <Label htmlFor="res-pole" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Pôle <span className="text-red-500">*</span>
+                  </Label>
                   <select
+                    id="res-pole"
                     value={pole}
-                    onChange={(e) => setPole(e.target.value as ProgramPoleKey)}
-                    className="w-full h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+                    onChange={(e) => {
+                      setPole(e.target.value as ProgramPoleKey);
+                      setFieldErrors((prev) => clearFieldError(prev, "pole"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.pole)}
+                    aria-describedby={fieldErrors.pole ? "res-pole-error" : undefined}
+                    className={fieldSelectClass(Boolean(fieldErrors.pole), "text-xs")}
                   >
                     {(Object.keys(PROGRAM_POLES) as ProgramPoleKey[]).map((key) => (
                       <option key={key} value={key}>
@@ -389,14 +434,23 @@ export function ResourceAdminList({
                       </option>
                     ))}
                   </select>
+                  <FormFieldError id="res-pole-error" message={fieldErrors.pole} />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">Format *</Label>
+                  <Label htmlFor="res-type" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Format <span className="text-red-500">*</span>
+                  </Label>
                   <select
+                    id="res-type"
                     value={type}
-                    onChange={(e) => setType(e.target.value as ResourceTypeKey)}
-                    className="w-full h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+                    onChange={(e) => {
+                      setType(e.target.value as ResourceTypeKey);
+                      setFieldErrors((prev) => clearFieldError(prev, "type"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.type)}
+                    aria-describedby={fieldErrors.type ? "res-type-error" : undefined}
+                    className={fieldSelectClass(Boolean(fieldErrors.type), "text-xs")}
                   >
                     {(Object.keys(RESOURCE_TYPES) as ResourceTypeKey[]).map((key) => (
                       <option key={key} value={key}>
@@ -404,54 +458,84 @@ export function ResourceAdminList({
                       </option>
                     ))}
                   </select>
+                  <FormFieldError id="res-type-error" message={fieldErrors.type} />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">Programme (optionnel)</Label>
+                  <Label htmlFor="res-programTag" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Programme <span className="text-slate-400 font-normal">(optionnel)</span>
+                  </Label>
                   <Input
+                    id="res-programTag"
                     placeholder="ex: Tut-Tank / AI4Good"
                     value={programTag}
-                    onChange={(e) => setProgramTag(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    onChange={(e) => {
+                      setProgramTag(e.target.value);
+                      setFieldErrors((prev) => clearFieldError(prev, "programTag"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.programTag)}
+                    aria-describedby={fieldErrors.programTag ? "res-programTag-error" : undefined}
+                    className={fieldControlClass(Boolean(fieldErrors.programTag), "h-10")}
                   />
+                  <FormFieldError id="res-programTag-error" message={fieldErrors.programTag} />
                 </div>
               </div>
 
               <DocumentUploader
                 id="res-file"
-                label="Document ou lien cible *"
+                label="Document ou lien cible"
                 folder="resources"
                 required
                 value={fileUrl}
                 onChange={(url, detectedSize) => {
                   setFileUrl(url);
                   if (detectedSize && !fileSize) setFileSize(detectedSize);
+                  setFieldErrors((prev) => clearFieldError(prev, "fileUrl"));
                 }}
+                error={fieldErrors.fileUrl}
               />
 
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Taille / Durée affichée (optionnel)
+                <Label htmlFor="res-fileSize" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                  Taille / Durée affichée <span className="text-slate-400 font-normal">(optionnel)</span>
                 </Label>
                 <Input
+                  id="res-fileSize"
                   placeholder="ex: 2.4 Mo / 15 min"
                   value={fileSize}
-                  onChange={(e) => setFileSize(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  onChange={(e) => {
+                    setFileSize(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "fileSize"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.fileSize)}
+                  aria-describedby={fieldErrors.fileSize ? "res-fileSize-error" : undefined}
+                  className={fieldControlClass(Boolean(fieldErrors.fileSize), "h-10")}
                 />
+                <FormFieldError id="res-fileSize-error" message={fieldErrors.fileSize} />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Description pédagogique *
-                </Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="res-description" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Description pédagogique <span className="text-red-500">*</span>
+                  </Label>
+                  <FormCharCounter value={description} min={10} max={2000} />
+                </div>
                 <Textarea
+                  id="res-description"
                   required
                   rows={4}
+                  placeholder="Présentez le contenu et l'utilité de cette ressource (minimum 10 caractères)…"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "description"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.description)}
+                  aria-describedby={fieldErrors.description ? "res-description-error" : undefined}
+                  className={fieldControlClass(Boolean(fieldErrors.description))}
                 />
+                <FormFieldError id="res-description-error" message={fieldErrors.description} />
               </div>
 
               <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">

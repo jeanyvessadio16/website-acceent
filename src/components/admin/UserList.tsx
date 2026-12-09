@@ -18,9 +18,23 @@ import {
   FileSpreadsheet,
   Phone,
   MapPin,
+  EyeOff,
 } from "lucide-react";
 import { updateUserAction, deleteUserAction, createUserAction } from "@/actions/user";
 import { adminCreateUserSchema, adminUpdateUserSchema } from "@/validation/user";
+import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  fieldSelectClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -77,31 +91,28 @@ export function UserList({
   const [createMilieu, setCreateMilieu] = useState<"RURAL" | "URBAIN">("URBAIN");
   const [createTelephone, setCreateTelephone] = useState("");
   const [createSdh, setCreateSdh] = useState(false);
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
 
   const [deletingUser, setDeletingUser] = useState<UserItem | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const parseRequiredAge = (raw: string): { ok: true; value: number } | { ok: false; error: string } => {
-    const trimmed = raw.trim();
-    const n = Number(trimmed);
-    if (!trimmed || Number.isNaN(n) || !Number.isInteger(n)) {
-      return { ok: false, error: "Veuillez saisir un âge entier valide (entre 10 et 120 ans)." };
-    }
-    return { ok: true, value: n };
-  };
+  const [createFieldErrors, setCreateFieldErrors] = useState<FieldErrors>({});
+  const [roleFieldErrors, setRoleFieldErrors] = useState<FieldErrors>({});
 
   const handleOpenEdit = (user: UserItem) => {
     setEditingUser(user);
     setEditRole(user.role as "USER" | "AUTHOR" | "ADMIN");
     setErrorMsg(null);
+    setRoleFieldErrors({});
   };
 
-  const handleSaveEdit = async (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingUser) return;
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setRoleFieldErrors({});
 
     const payload = {
       id: editingUser.id,
@@ -110,7 +121,8 @@ export function UserList({
 
     const parsed = adminUpdateUserSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Données invalides.");
+      setRoleFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -121,19 +133,20 @@ export function UserList({
     if (res.success) {
       setEditingUser(null);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setRoleFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
     }
   };
 
-  const handleCreateUser = async (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setCreateFieldErrors({});
 
-    const ageCheck = parseRequiredAge(createAgeStr);
-    if (!ageCheck.ok) {
-      setErrorMsg(ageCheck.error);
-      return;
-    }
+    const trimmedAge = createAgeStr.trim();
+    const parsedAge = trimmedAge === "" ? undefined : Number(trimmedAge);
 
     const payload = {
       firstname: createFirstname,
@@ -141,7 +154,7 @@ export function UserList({
       email: createEmail,
       password: createPassword,
       role: createRole,
-      age: ageCheck.value,
+      age: parsedAge,
       sexe: createSexe,
       milieuResidence: createMilieu,
       telephone: createTelephone.trim(),
@@ -150,7 +163,8 @@ export function UserList({
 
     const parsed = adminCreateUserSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Données invalides.");
+      setCreateFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -170,8 +184,14 @@ export function UserList({
       setCreateMilieu("URBAIN");
       setCreateTelephone("");
       setCreateSdh(false);
+      setCreateFieldErrors({});
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setCreateFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -235,6 +255,7 @@ export function UserList({
             onClick={() => {
               setIsCreateOpen(true);
               setErrorMsg(null);
+              setCreateFieldErrors({});
             }}
             className="bg-[#836182] hover:bg-[#6f4f6e] text-white font-bold text-xs h-10 px-5 rounded-xl flex items-center gap-2 cursor-pointer"
           >
@@ -489,11 +510,20 @@ export function UserList({
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h3 className="text-slate-900 dark:text-white font-bold text-base flex items-center gap-2">
-                <UserPlus className="size-4 text-[#836182]" />
-                Ajouter un nouvel utilisateur
-              </h3>
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-[#836182]/10 border border-[#836182]/25 flex items-center justify-center text-[#836182]">
+                  <UserPlus className="size-4" />
+                </div>
+                <div>
+                  <h3 className="text-slate-900 dark:text-white font-bold text-base">
+                    Ajouter un nouvel utilisateur
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Créez un compte membre, rédacteur ou administrateur
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsCreateOpen(false)}
@@ -503,143 +533,236 @@ export function UserList({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs flex items-center gap-2">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+            <FormValidationSummary fieldErrors={createFieldErrors} serverError={errorMsg} />
 
             <form onSubmit={handleCreateUser} noValidate className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Prénom *</Label>
+                  <Label htmlFor="admin-create-firstname" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Prénom <span className="text-red-500">*</span>
+                  </Label>
                   <Input
+                    id="admin-create-firstname"
                     type="text"
                     value={createFirstname}
-                    onChange={(e) => setCreateFirstname(e.target.value)}
+                    onChange={(e) => {
+                      setCreateFirstname(e.target.value);
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "firstname"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.firstname)}
+                    aria-describedby={createFieldErrors.firstname ? "admin-create-firstname-error" : undefined}
                     placeholder="Marie"
                     required
-                    className="h-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    className={fieldControlClass(Boolean(createFieldErrors.firstname), "h-10")}
                   />
+                  <FormFieldError id="admin-create-firstname-error" message={createFieldErrors.firstname} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Nom *</Label>
+                  <Label htmlFor="admin-create-lastname" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Nom <span className="text-red-500">*</span>
+                  </Label>
                   <Input
+                    id="admin-create-lastname"
                     type="text"
                     value={createLastname}
-                    onChange={(e) => setCreateLastname(e.target.value)}
+                    onChange={(e) => {
+                      setCreateLastname(e.target.value);
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "lastname"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.lastname)}
+                    aria-describedby={createFieldErrors.lastname ? "admin-create-lastname-error" : undefined}
                     placeholder="Dupont"
                     required
-                    className="h-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    className={fieldControlClass(Boolean(createFieldErrors.lastname), "h-10")}
                   />
+                  <FormFieldError id="admin-create-lastname-error" message={createFieldErrors.lastname} />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Adresse e-mail *</Label>
+                  <Label htmlFor="admin-create-email" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Adresse e-mail <span className="text-red-500">*</span>
+                  </Label>
                   <Input
+                    id="admin-create-email"
                     type="email"
                     value={createEmail}
-                    onChange={(e) => setCreateEmail(e.target.value)}
+                    onChange={(e) => {
+                      setCreateEmail(e.target.value);
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "email"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.email)}
+                    aria-describedby={createFieldErrors.email ? "admin-create-email-error" : undefined}
                     placeholder="exemple@acceent.org"
                     required
-                    className="h-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    className={fieldControlClass(Boolean(createFieldErrors.email), "h-10")}
                   />
+                  <FormFieldError id="admin-create-email-error" message={createFieldErrors.email} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Téléphone *</Label>
+                  <Label htmlFor="admin-create-telephone" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Téléphone <span className="text-red-500">*</span>
+                  </Label>
                   <Input
+                    id="admin-create-telephone"
                     type="tel"
                     value={createTelephone}
-                    onChange={(e) => setCreateTelephone(e.target.value)}
+                    onChange={(e) => {
+                      setCreateTelephone(e.target.value);
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "telephone"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.telephone)}
+                    aria-describedby={createFieldErrors.telephone ? "admin-create-telephone-error" : undefined}
                     placeholder="+221 77 123 45 67"
                     required
-                    className="h-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    className={fieldControlClass(Boolean(createFieldErrors.telephone), "h-10")}
                   />
+                  <FormFieldError id="admin-create-telephone-error" message={createFieldErrors.telephone} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Âge *</Label>
+                  <Label htmlFor="admin-create-age" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Âge <span className="text-red-500">*</span>
+                  </Label>
                   <Input
+                    id="admin-create-age"
                     type="number"
                     min={10}
                     max={120}
                     value={createAgeStr}
-                    onChange={(e) => setCreateAgeStr(e.target.value)}
+                    onChange={(e) => {
+                      setCreateAgeStr(e.target.value);
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "age"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.age)}
+                    aria-describedby={createFieldErrors.age ? "admin-create-age-error" : undefined}
                     placeholder="24"
                     required
-                    className="h-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    className={fieldControlClass(Boolean(createFieldErrors.age), "h-10")}
                   />
+                  <FormFieldError id="admin-create-age-error" message={createFieldErrors.age} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Sexe *</Label>
+                  <Label htmlFor="admin-create-sexe" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Sexe <span className="text-red-500">*</span>
+                  </Label>
                   <select
+                    id="admin-create-sexe"
                     value={createSexe}
-                    onChange={(e) => setCreateSexe(e.target.value as "HOMME" | "FEMME")}
+                    onChange={(e) => {
+                      setCreateSexe(e.target.value as "HOMME" | "FEMME");
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "sexe"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.sexe)}
+                    aria-describedby={createFieldErrors.sexe ? "admin-create-sexe-error" : undefined}
                     required
-                    className="w-full h-10 px-2.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                    className={fieldSelectClass(Boolean(createFieldErrors.sexe), "px-2.5 text-xs")}
                   >
                     <option value="HOMME">Homme</option>
                     <option value="FEMME">Femme</option>
                   </select>
+                  <FormFieldError id="admin-create-sexe-error" message={createFieldErrors.sexe} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Milieu *</Label>
+                  <Label htmlFor="admin-create-milieu" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Milieu <span className="text-red-500">*</span>
+                  </Label>
                   <select
+                    id="admin-create-milieu"
                     value={createMilieu}
-                    onChange={(e) => setCreateMilieu(e.target.value as "RURAL" | "URBAIN")}
+                    onChange={(e) => {
+                      setCreateMilieu(e.target.value as "RURAL" | "URBAIN");
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "milieuResidence"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.milieuResidence)}
+                    aria-describedby={createFieldErrors.milieuResidence ? "admin-create-milieu-error" : undefined}
                     required
-                    className="w-full h-10 px-2.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                    className={fieldSelectClass(Boolean(createFieldErrors.milieuResidence), "px-2.5 text-xs")}
                   >
                     <option value="URBAIN">Urbain</option>
                     <option value="RURAL">Rural</option>
                   </select>
+                  <FormFieldError id="admin-create-milieu-error" message={createFieldErrors.milieuResidence} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">SDH *</Label>
+                  <Label htmlFor="admin-create-sdh" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    SDH <span className="text-red-500">*</span>
+                  </Label>
                   <select
+                    id="admin-create-sdh"
                     value={createSdh ? "OUI" : "NON"}
-                    onChange={(e) => setCreateSdh(e.target.value === "OUI")}
+                    onChange={(e) => {
+                      setCreateSdh(e.target.value === "OUI");
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "sdh"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.sdh)}
+                    aria-describedby={createFieldErrors.sdh ? "admin-create-sdh-error" : undefined}
                     required
-                    className="w-full h-10 px-2.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                    className={fieldSelectClass(Boolean(createFieldErrors.sdh), "px-2.5 text-xs")}
                   >
                     <option value="NON">Non</option>
                     <option value="OUI">Oui</option>
                   </select>
+                  <FormFieldError id="admin-create-sdh-error" message={createFieldErrors.sdh} />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Mot de passe initial *</Label>
+                  <Label htmlFor="admin-create-password" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Mot de passe initial <span className="text-red-500">*</span>
+                  </Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
                     <Input
-                      type="password"
+                      id="admin-create-password"
+                      type={showCreatePassword ? "text" : "password"}
                       value={createPassword}
-                      onChange={(e) => setCreatePassword(e.target.value)}
+                      onChange={(e) => {
+                        setCreatePassword(e.target.value);
+                        setCreateFieldErrors((prev) => clearFieldError(prev, "password"));
+                      }}
+                      aria-invalid={Boolean(createFieldErrors.password)}
+                      aria-describedby={createFieldErrors.password ? "admin-create-password-error" : undefined}
                       placeholder="A-z, 0-9, @$!%*?&"
                       required
-                      className="h-10 pl-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                      className={fieldControlClass(Boolean(createFieldErrors.password), "h-10 pl-10 pr-10")}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowCreatePassword((prev) => !prev)}
+                      aria-label={showCreatePassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    >
+                      {showCreatePassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
                   </div>
+                  <FormFieldError id="admin-create-password-error" message={createFieldErrors.password} />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-slate-700 dark:text-slate-300 text-xs font-semibold">Rôle attribué</Label>
+                  <Label htmlFor="admin-create-role" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                    Rôle attribué
+                  </Label>
                   <select
+                    id="admin-create-role"
                     value={createRole}
-                    onChange={(e) => setCreateRole(e.target.value as "USER" | "AUTHOR" | "ADMIN")}
-                    className="w-full h-10 px-3 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs"
+                    onChange={(e) => {
+                      setCreateRole(e.target.value as "USER" | "AUTHOR" | "ADMIN");
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "role"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.role)}
+                    aria-describedby={createFieldErrors.role ? "admin-create-role-error" : undefined}
+                    className={fieldSelectClass(Boolean(createFieldErrors.role), "px-3 text-xs")}
                   >
                     <option value="USER">USER (Membre classique)</option>
                     <option value="AUTHOR">AUTHOR (Rédacteur d&apos;articles)</option>
                     <option value="ADMIN">ADMIN (Administrateur complet)</option>
                   </select>
+                  <FormFieldError id="admin-create-role-error" message={createFieldErrors.role} />
                 </div>
               </div>
 
@@ -650,7 +773,7 @@ export function UserList({
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="bg-[#836182] hover:bg-[#6f4f6e] text-white"
+                  className="bg-[#836182] hover:bg-[#6f4f6e] text-white cursor-pointer"
                 >
                   {loading ? <Loader2 className="size-4 animate-spin mr-1.5" /> : <UserPlus className="size-4 mr-1.5" />}
                   {loading ? "Création…" : "Créer l'utilisateur"}
@@ -692,12 +815,7 @@ export function UserList({
                 </span>
               </div>
 
-              {errorMsg && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs flex items-center gap-2">
-                  <AlertCircle className="size-4 shrink-0" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
+              <FormValidationSummary fieldErrors={roleFieldErrors} serverError={errorMsg} />
 
               {/* Informations personnelles en lecture seule */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -775,13 +893,22 @@ export function UserList({
                     id="admin-edit-role"
                     value={editRole}
                     disabled={isEditingSelf}
-                    onChange={(e) => setEditRole(e.target.value as "USER" | "AUTHOR" | "ADMIN")}
-                    className="w-full h-10 px-3 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                    onChange={(e) => {
+                      setEditRole(e.target.value as "USER" | "AUTHOR" | "ADMIN");
+                      setRoleFieldErrors((prev) => clearFieldError(prev, "role"));
+                    }}
+                    aria-invalid={Boolean(roleFieldErrors.role)}
+                    aria-describedby={roleFieldErrors.role ? "admin-edit-role-error" : undefined}
+                    className={fieldSelectClass(
+                      Boolean(roleFieldErrors.role),
+                      "text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                    )}
                   >
                     <option value="USER">USER (Membre)</option>
                     <option value="AUTHOR">AUTHOR (Rédacteur)</option>
                     <option value="ADMIN">ADMIN (Administrateur)</option>
                   </select>
+                  <FormFieldError id="admin-edit-role-error" message={roleFieldErrors.role} />
                   {isEditingSelf && (
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
                       Vous ne pouvez pas modifier votre propre rôle administrateur.

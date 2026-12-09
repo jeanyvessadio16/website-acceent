@@ -7,8 +7,13 @@ import {
 } from "@/validation/auth";
 import { createPostSchema } from "@/validation/post";
 import { submitApplicationSchema } from "@/validation/application";
-import { createEventSchema } from "@/validation/event";
-import { subscribeNewsletterSchema } from "@/validation/newsletter";
+import { createEventSchema, registerForEventSchema } from "@/validation/event";
+import {
+  subscribeNewsletterSchema,
+  unsubscribeNewsletterSchema,
+  updateNewsletterPrefSchema,
+} from "@/validation/newsletter";
+import { toggleProgramActiveSchema } from "@/validation/program";
 import { contactSchema } from "@/validation/contact";
 import {
   adminCreateUserSchema,
@@ -432,6 +437,45 @@ describe("Validation Schemas (Zod v4 + Regex)", () => {
         rating: 5,
       }).success,
       true
+    );
+  });
+
+  it("valide désinscription newsletter, préférence membre, statut programme et inscription événement", () => {
+    assert.equal(
+      unsubscribeNewsletterSchema.safeParse({
+        token: "550e8400-e29b-41d4-a716-446655440000",
+      }).success,
+      true
+    );
+    assert.equal(
+      unsubscribeNewsletterSchema.safeParse({ token: "jeton-invalide" }).success,
+      false
+    );
+
+    assert.equal(updateNewsletterPrefSchema.safeParse({ optIn: true }).success, true);
+    assert.equal(updateNewsletterPrefSchema.safeParse({ optIn: "oui" }).success, false);
+
+    assert.equal(
+      toggleProgramActiveSchema.safeParse({ slug: "acceent-incub", active: false }).success,
+      true
+    );
+    assert.equal(
+      toggleProgramActiveSchema.safeParse({ slug: "inconnu", active: true }).success,
+      false
+    );
+
+    assert.equal(
+      registerForEventSchema.safeParse({
+        eventId: "550e8400-e29b-41d4-a716-446655440000",
+        phone: "+221 77 123 45 67",
+      }).success,
+      true
+    );
+    assert.equal(
+      registerForEventSchema.safeParse({
+        eventId: "pas-un-uuid",
+      }).success,
+      false
     );
   });
 });

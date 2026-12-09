@@ -16,6 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
+import { isEventPast } from "@/lib/core/events";
 import {
   registerForEventAction,
   unregisterFromEventAction,
@@ -35,6 +36,7 @@ export interface PublicEventItem {
   startDateFormatted: string;
   endDateFormatted: string | null;
   capacity: number | null;
+  isPast?: boolean;
   registrationCount: number;
   myTicketCode: string | null;
   myRegistrationId?: string | null;
@@ -54,15 +56,23 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
     null
   );
 
-  const now = Date.now();
+  const [now] = useState(() => Date.now());
 
-  const filtered = events.filter((ev) => {
-    const startMs = Date.parse(ev.startDateIso);
-    const isUpcoming = startMs >= now - 1000 * 60 * 60 * 12; // inclut les événements du jour
-    const matchesTime = timeFilter === "upcoming" ? isUpcoming : !isUpcoming;
-    const matchesPole = poleFilter === "ALL" || ev.pole === poleFilter;
-    return matchesTime && matchesPole;
-  });
+  const filtered = events
+    .filter((ev) => {
+      const eventPast = isEventPast(
+        { isPast: ev.isPast, startDate: ev.startDateIso },
+        now
+      );
+      const matchesTime = timeFilter === "upcoming" ? !eventPast : eventPast;
+      const matchesPole = poleFilter === "ALL" || ev.pole === poleFilter;
+      return matchesTime && matchesPole;
+    })
+    .sort((a, b) =>
+      timeFilter === "past"
+        ? Date.parse(b.startDateIso) - Date.parse(a.startDateIso)
+        : Date.parse(a.startDateIso) - Date.parse(b.startDateIso)
+    );
 
   const handleRegister = async (eventId: string) => {
     setLoadingId(eventId);

@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { isSafeUrl } from "@/lib/constants/platform";
+import { FormFieldError, fieldControlClass } from "@/components/shared/FormFieldError";
 
 interface ImageUploaderProps {
   value: string;
@@ -25,6 +26,7 @@ interface ImageUploaderProps {
   label?: string;
   required?: boolean;
   folder?: string;
+  error?: string;
 }
 
 export function ImageUploader({
@@ -34,6 +36,7 @@ export function ImageUploader({
   label = "Image de couverture",
   required = false,
   folder = "articles",
+  error,
 }: ImageUploaderProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -135,6 +138,8 @@ export function ImageUploader({
         className={`relative group rounded-xl border border-dashed transition-all duration-200 cursor-pointer overflow-hidden p-4 min-h-[130px] flex flex-col items-center justify-center text-center ${
           isDragging
             ? "border-[#836182] bg-[#836182]/10"
+            : error
+            ? "border-red-400 dark:border-red-500/80 bg-red-50/30 dark:bg-red-500/5 hover:border-red-500"
             : value
             ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-[#836182]"
             : "border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 hover:border-[#836182]"
@@ -231,14 +236,19 @@ export function ImageUploader({
             required={required}
             readOnly={Boolean(value)}
             disabled={Boolean(value)}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${id}-error` : undefined}
             placeholder="Ou collez directement une URL (ex: https://...)"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className={`text-xs font-mono ${
-              value
-                ? "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 cursor-not-allowed pr-8"
-                : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-            }`}
+            className={fieldControlClass(
+              Boolean(error),
+              `text-xs font-mono ${
+                value
+                  ? "bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed pr-8"
+                  : ""
+              }`
+            )}
           />
           {value && (
             <div className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
@@ -246,6 +256,7 @@ export function ImageUploader({
             </div>
           )}
         </div>
+        <FormFieldError id={`${id}-error`} message={error} />
       </div>
 
       {uploadError && (

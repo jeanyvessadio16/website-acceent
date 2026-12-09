@@ -190,7 +190,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
       prisma.user.count({ where: { role: "AUTHOR" } }),
       prisma.programApplication.count({ where: { status: { in: ["PENDING", "REVIEWING"] } } }),
       prisma.programApplication.count(),
-      prisma.event.count({ where: { published: true, startDate: { gte: now } } }),
+      prisma.event.count({ where: { published: true, isPast: false, startDate: { gte: now } } }),
       prisma.eventRegistration.count(),
       prisma.resource.count({ where: { published: true } }),
       prisma.newsletterSubscriber.count({ where: { active: true } }),
@@ -233,7 +233,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
         },
       }),
       prisma.event.findMany({
-        where: { published: true, startDate: { gte: now } },
+        where: { published: true, isPast: false, startDate: { gte: now } },
         take: 5,
         orderBy: { startDate: "asc" },
         select: {
@@ -630,7 +630,7 @@ export async function getAuthorDashboardData(userId: string): Promise<AuthorDash
       prisma.post.count({ where: { authorId: userId, published: true } }),
       prisma.event.count({ where: { createdById: userId } }),
       prisma.event.count({
-        where: { createdById: userId, published: true, startDate: { gte: now } },
+        where: { createdById: userId, published: true, isPast: false, startDate: { gte: now } },
       }),
       prisma.eventRegistration.count({
         where: { event: { createdById: userId } },
@@ -831,7 +831,7 @@ export async function getMemberDashboardData(userId: string): Promise<MemberDash
     prisma.eventRegistration.count({ where: { userId } }),
     prisma.resource.count({ where: { published: true } }),
     prisma.event.findMany({
-      where: { published: true, startDate: { gte: new Date() } },
+      where: { published: true, isPast: false, startDate: { gte: new Date() } },
       take: 4,
       orderBy: { startDate: "asc" },
       select: {

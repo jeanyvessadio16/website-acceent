@@ -1,6 +1,7 @@
 "use server";
 
 import { checkDistributedRateLimit, getClientIp, logger } from "@/lib/core";
+import { extractZodFieldErrors } from "@/lib/core/form-errors";
 import { ContactService, type ContactServiceResult } from "@/services/contactService";
 import { contactSchema, type ContactFormData } from "@/validation/contact";
 
@@ -50,7 +51,8 @@ export async function submitContactAction(
   if (!parsed.success) {
     return {
       success: false,
-      message: parsed.error.issues[0]?.message || "Veuillez vérifier les champs du formulaire.",
+      message: "Veuillez corriger les champs en erreur dans le formulaire.",
+      fieldErrors: extractZodFieldErrors(parsed.error),
     };
   }
 

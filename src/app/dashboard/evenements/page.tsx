@@ -49,6 +49,7 @@ export default async function MemberEvenementsPage() {
         })
       : null,
     capacity: ev.capacity,
+    isPast: ev.isPast,
     registrationCount: ev._count.registrations,
     myTicketCode: ev.registrations[0]?.ticketCode || null,
     myRegistrationId: ev.registrations[0]?.id || null,

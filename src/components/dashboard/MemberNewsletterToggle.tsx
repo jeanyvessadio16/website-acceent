@@ -1,24 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Loader2, CheckCircle2 } from "lucide-react";
+import { Mail, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { updateMemberNewsletterPrefAction } from "@/actions/newsletter";
+import { updateNewsletterPrefSchema } from "@/validation/newsletter";
+import { extractZodFieldErrors } from "@/lib/core/form-errors";
 
 export function MemberNewsletterToggle({ initialOptIn }: { initialOptIn: boolean }) {
   const [optIn, setOptIn] = useState(initialOptIn);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleToggle = async () => {
-    const nextVal = !optIn;
-    setLoading(true);
     setMessage(null);
-    const res = await updateMemberNewsletterPrefAction(nextVal);
+    setErrorMsg(null);
+    const parsed = updateNewsletterPrefSchema.safeParse({ optIn: !optIn });
+    if (!parsed.success) {
+      const errs = extractZodFieldErrors(parsed.error);
+      setErrorMsg(Object.values(errs).join(" ") || "Préférence invalide.");
+      return;
+    }
+
+    setLoading(true);
+    const res = await updateMemberNewsletterPrefAction(parsed.data.optIn);
     setLoading(false);
     if (res.success) {
-      setOptIn(nextVal);
+      setOptIn(parsed.data.optIn);
       setMessage(res.message);
       setTimeout(() => setMessage(null), 4000);
+    } else {
+      setErrorMsg(res.message);
     }
   };
 
@@ -58,6 +70,13 @@ export function MemberNewsletterToggle({ initialOptIn }: { initialOptIn: boolean
         <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
           <CheckCircle2 className="size-3.5" />
           <span>{message}</span>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="flex items-center gap-2 text-xs font-medium text-red-700 dark:text-red-300">
+          <AlertCircle className="size-3.5" />
+          <span>{errorMsg}</span>
         </div>
       )}
     </div>

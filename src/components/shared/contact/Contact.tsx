@@ -19,6 +19,7 @@ import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
 import { Textarea } from "../../ui/textarea";
 import { FormErrorBanner, SuccessAlertDialog } from "../alerts";
+import { FormFieldError } from "../FormFieldError";
 import { FadeIn, StaggerContainer, StaggerItem } from "../Animations";
 import { contactSchema, ContactFormData } from "../../../validation/contact";
 import { submitContactAction } from "@/actions/contact";
@@ -42,6 +43,7 @@ export default function Contact() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
     reset,
   } = useForm<ContactFormData>({
@@ -49,6 +51,7 @@ export default function Contact() {
   });
 
   const onSubmit = async (data: ContactFormData) => {
+    setFormError("");
     const result = await submitContactAction(data, { formLoadedAt });
 
     if (result.success) {
@@ -58,6 +61,20 @@ export default function Contact() {
       reset();
       setResetGeneration((prev) => prev + 1);
     } else {
+      if (result.fieldErrors) {
+        const allowedFields: Array<keyof ContactFormData> = [
+          "nomComplet",
+          "email",
+          "telephone",
+          "message",
+        ];
+        for (const field of allowedFields) {
+          const msg = result.fieldErrors[field];
+          if (msg) {
+            setError(field, { type: "server", message: msg });
+          }
+        }
+      }
       setFormError(result.message);
     }
   };
@@ -193,7 +210,7 @@ export default function Contact() {
 
                   <FormErrorBanner message={formError} />
 
-                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+                  <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 sm:space-y-6">
                     {/* Bot honeypot */}
                     <input
                       type="checkbox"
@@ -235,19 +252,19 @@ export default function Contact() {
                           onBlur={() => setFocusedField(null)}
                           autoComplete="name"
                           aria-invalid={Boolean(errors.nomComplet)}
+                          aria-describedby={errors.nomComplet ? "contact-nomComplet-error" : undefined}
                           placeholder="Votre nom complet"
                           className={cn(
                             "w-full rounded-xl border px-3.5 py-3 sm:px-4 sm:py-5 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
                             errors.nomComplet
-                              ? "border-red-300 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/20"
+                              ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
                               : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
                           )}
                         />
-                        {errors.nomComplet && (
-                          <p className="text-xs font-semibold text-red-500 mt-1">
-                            {errors.nomComplet.message}
-                          </p>
-                        )}
+                        <FormFieldError
+                          id="contact-nomComplet-error"
+                          message={errors.nomComplet?.message}
+                        />
                       </div>
 
                       {/* Email input */}
@@ -280,19 +297,19 @@ export default function Contact() {
                           onBlur={() => setFocusedField(null)}
                           autoComplete="email"
                           aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? "contact-email-error" : undefined}
                           placeholder="votre@email.com"
                           className={cn(
                             "w-full rounded-xl border px-3.5 py-3 sm:px-4 sm:py-5 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
                             errors.email
-                              ? "border-red-300 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/20"
+                              ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
                               : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
                           )}
                         />
-                        {errors.email && (
-                          <p className="text-xs font-semibold text-red-500 mt-1">
-                            {errors.email.message}
-                          </p>
-                        )}
+                        <FormFieldError
+                          id="contact-email-error"
+                          message={errors.email?.message}
+                        />
                       </div>
                     </div>
 
@@ -326,19 +343,19 @@ export default function Contact() {
                         onBlur={() => setFocusedField(null)}
                         autoComplete="tel"
                         aria-invalid={Boolean(errors.telephone)}
+                        aria-describedby={errors.telephone ? "contact-telephone-error" : undefined}
                         placeholder="+221 77 123 45 67"
                         className={cn(
                           "w-full rounded-xl border px-3.5 py-3 sm:px-4 sm:py-5 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
                           errors.telephone
-                            ? "border-red-300 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/20"
+                            ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
                             : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
                         )}
                       />
-                      {errors.telephone && (
-                        <p className="text-xs font-semibold text-red-500 mt-1">
-                          {errors.telephone.message}
-                        </p>
-                      )}
+                      <FormFieldError
+                        id="contact-telephone-error"
+                        message={errors.telephone?.message}
+                      />
                     </div>
 
                     {/* Message input */}
@@ -369,19 +386,19 @@ export default function Contact() {
                         onFocus={() => setFocusedField("message")}
                         onBlur={() => setFocusedField(null)}
                         aria-invalid={Boolean(errors.message)}
+                        aria-describedby={errors.message ? "contact-message-error" : undefined}
                         placeholder="Décrivez votre demande ou votre question..."
                         className={cn(
                           "min-h-[120px] sm:min-h-[140px] w-full rounded-xl resize-none border px-3.5 py-3 sm:px-4 sm:py-4 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
                           errors.message
-                            ? "border-red-300 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/20"
+                            ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
                             : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
                         )}
                       />
-                      {errors.message && (
-                        <p className="text-xs font-semibold text-red-500 mt-1">
-                          {errors.message.message}
-                        </p>
-                      )}
+                      <FormFieldError
+                        id="contact-message-error"
+                        message={errors.message?.message}
+                      />
                     </div>
 
                     {/* Submit Button */}

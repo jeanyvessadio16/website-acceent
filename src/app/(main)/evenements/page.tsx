@@ -71,6 +71,7 @@ export default async function EvenementsPublicPage() {
           })
         : null,
       capacity: ev.capacity,
+      isPast: ev.isPast,
       registrationCount: ev._count.registrations,
       myTicketCode:
         "registrations" in ev && Array.isArray(ev.registrations) && ev.registrations[0]

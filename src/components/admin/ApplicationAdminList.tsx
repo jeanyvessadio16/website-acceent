@@ -6,7 +6,6 @@ import {
   ClipboardCheck,
   Clock,
   CheckCircle2,
-  AlertCircle,
   ExternalLink,
   Trash2,
   X,
@@ -31,6 +30,20 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { updateApplicationStatusSchema } from "@/validation/application";
+import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormCharCounter,
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  fieldSelectClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
 
 export interface AdminApplicationItem {
   id: string;
@@ -65,6 +78,7 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
 
   const [deletingApp, setDeletingApp] = useState<AdminApplicationItem | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -94,12 +108,15 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
     setEditNotes(app.adminNotes || "");
     setNotifyCandidate(true);
     setErrorMsg(null);
+    setFieldErrors({});
   };
 
-  const handleSaveReview = async (e: React.FormEvent) => {
+  const handleSaveReview = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!reviewingApp) return;
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setFieldErrors({});
 
     const payload = {
       status: editStatus,
@@ -108,7 +125,8 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
     };
     const parsed = updateApplicationStatusSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -118,10 +136,16 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
     setLoading(false);
     if (res.success) {
       setReviewingApp(null);
+      setFieldErrors({});
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 5000);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -328,12 +352,7 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+            <FormValidationSummary fieldErrors={fieldErrors} serverError={errorMsg} />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
               <div>
@@ -380,7 +399,7 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
               </a>
             )}
 
-            <form onSubmit={handleSaveReview} className="space-y-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <form onSubmit={handleSaveReview} noValidate className="space-y-4 pt-3 border-t border-slate-200 dark:border-slate-800">
               <div className="space-y-1.5">
                 <Label htmlFor="review-status" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Décision / Statut du dossier
@@ -388,8 +407,13 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
                 <select
                   id="review-status"
                   value={editStatus}
-                  onChange={(e) => setEditStatus(e.target.value as ApplicationStatusKey)}
-                  className="w-full h-10 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setEditStatus(e.target.value as ApplicationStatusKey);
+                    setFieldErrors((prev) => clearFieldError(prev, "status"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.status)}
+                  aria-describedby={fieldErrors.status ? "review-status-error" : undefined}
+                  className={fieldSelectClass(Boolean(fieldErrors.status), "text-xs")}
                 >
                   {(Object.keys(APPLICATION_STATUSES) as ApplicationStatusKey[]).map((key) => (
                     <option key={key} value={key}>
@@ -397,20 +421,30 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
                     </option>
                   ))}
                 </select>
+                <FormFieldError id="review-status-error" message={fieldErrors.status} />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="review-notes" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Message / Commentaire destiné au candidat (optionnel)
-                </Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="review-notes" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Message / Commentaire destiné au candidat (optionnel)
+                  </Label>
+                  <FormCharCounter value={editNotes} max={2000} />
+                </div>
                 <Textarea
                   id="review-notes"
                   rows={3}
                   placeholder="ex: Rendez-vous le mardi à 10h dans nos locaux à Santhiaba…"
                   value={editNotes}
-                  onChange={(e) => setEditNotes(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setEditNotes(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "adminNotes"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.adminNotes)}
+                  aria-describedby={fieldErrors.adminNotes ? "review-notes-error" : undefined}
+                  className={fieldControlClass(Boolean(fieldErrors.adminNotes))}
                 />
+                <FormFieldError id="review-notes-error" message={fieldErrors.adminNotes} />
               </div>
 
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">

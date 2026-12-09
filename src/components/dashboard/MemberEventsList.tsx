@@ -16,6 +16,7 @@ import {
   Download,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
+import { isEventPast } from "@/lib/core/events";
 import {
   registerForEventAction,
   unregisterFromEventAction,
@@ -29,17 +30,27 @@ interface MemberEventsListProps {
 
 export function MemberEventsList({ events }: MemberEventsListProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"upcoming" | "tickets">("upcoming");
+  const [tab, setTab] = useState<"upcoming" | "past" | "tickets">("upcoming");
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
 
   const [now] = useState(() => Date.now());
-  const upcomingEvents = events.filter((e) => Date.parse(e.startDateIso) >= now - 1000 * 60 * 60 * 12);
+  const upcomingEvents = events.filter(
+    (e) => !isEventPast({ isPast: e.isPast, startDate: e.startDateIso }, now)
+  );
+  const pastEvents = events
+    .filter((e) => isEventPast({ isPast: e.isPast, startDate: e.startDateIso }, now))
+    .sort((a, b) => Date.parse(b.startDateIso) - Date.parse(a.startDateIso));
   const myTickets = events.filter((e) => e.myTicketCode !== null);
 
-  const displayed = tab === "upcoming" ? upcomingEvents : myTickets;
+  const displayed =
+    tab === "upcoming"
+      ? upcomingEvents
+      : tab === "past"
+      ? pastEvents
+      : myTickets;
 
   const handleRegister = async (eventId: string) => {
     setLoadingId(eventId);
@@ -87,10 +98,13 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
       )}
 
       {/* Onglets shadcn */}
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "upcoming" | "tickets")}>
-        <TabsList className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl h-auto">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as "upcoming" | "past" | "tickets")}>
+        <TabsList className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl h-auto flex-wrap">
           <TabsTrigger value="upcoming" className="rounded-lg px-4 py-2 text-xs font-bold cursor-pointer">
             Prochains événements ({upcomingEvents.length})
+          </TabsTrigger>
+          <TabsTrigger value="past" className="rounded-lg px-4 py-2 text-xs font-bold cursor-pointer">
+            Événements passés ({pastEvents.length})
           </TabsTrigger>
           <TabsTrigger value="tickets" className="rounded-lg px-4 py-2 text-xs font-bold cursor-pointer flex items-center gap-1.5">
             <Ticket className="size-3.5" />
@@ -105,6 +119,8 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
           <p className="text-slate-900 dark:text-white font-bold text-sm">
             {tab === "tickets"
               ? "Vous n'avez aucun billet pour le moment."
+              : tab === "past"
+              ? "Aucun événement passé enregistré pour le moment."
               : "Aucun événement à venir programmé actuellement."}
           </p>
           <p className="text-slate-500 dark:text-slate-400 text-xs">
@@ -118,6 +134,10 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
             const remaining =
               ev.capacity !== null ? Math.max(0, ev.capacity - ev.registrationCount) : null;
             const isFull = remaining === 0;
+            const eventPast = isEventPast(
+              { isPast: ev.isPast, startDate: ev.startDateIso },
+              now
+            );
             const isLoading = loadingId === ev.id;
 
             return (
@@ -190,19 +210,21 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
                             <span>Billet PDF</span>
                           </a>
                         )}
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => handleUnregister(ev.id)}
-                          className="text-xs text-red-700 hover:text-red-800 bg-red-50 border border-red-200 dark:text-red-300 dark:hover:text-red-200 dark:bg-red-500/10 dark:border-red-500/20 flex items-center gap-1 px-2.5 py-1.5 rounded-lg cursor-pointer"
-                        >
-                          {isLoading ? (
-                            <Loader2 className="size-3.5 animate-spin" />
-                          ) : (
-                            <XCircle className="size-3.5" />
-                          )}
-                          <span className="hidden sm:inline">Annuler</span>
-                        </button>
+                        {!eventPast && (
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleUnregister(ev.id)}
+                            className="text-xs text-red-700 hover:text-red-800 bg-red-50 border border-red-200 dark:text-red-300 dark:hover:text-red-200 dark:bg-red-500/10 dark:border-red-500/20 flex items-center gap-1 px-2.5 py-1.5 rounded-lg cursor-pointer"
+                          >
+                            {isLoading ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <XCircle className="size-3.5" />
+                            )}
+                            <span className="hidden sm:inline">Annuler</span>
+                          </button>
+                        )}
                       </div>
                     </div>
                     {ev.isOnline && ev.meetingUrl && (
@@ -216,6 +238,10 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
                         <ExternalLink className="size-3.5" />
                       </a>
                     )}
+                  </div>
+                ) : eventPast ? (
+                  <div className="w-full text-center px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-semibold">
+                    Événement terminé
                   </div>
                 ) : (
                   <button

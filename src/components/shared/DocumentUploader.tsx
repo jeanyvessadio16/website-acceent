@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { isSafeUrl } from "@/lib/constants/platform";
+import { FormFieldError, fieldControlClass } from "@/components/shared/FormFieldError";
 
 interface DocumentUploaderProps {
   value: string;
@@ -25,6 +26,7 @@ interface DocumentUploaderProps {
   folder?: string;
   required?: boolean;
   placeholder?: string;
+  error?: string;
 }
 
 function formatBytes(bytes: number): string {
@@ -41,6 +43,7 @@ export function DocumentUploader({
   folder = "resources",
   required = false,
   placeholder = "Ou collez directement l'URL d'un PDF, Google Drive, YouTube…",
+  error,
 }: DocumentUploaderProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -126,6 +129,8 @@ export function DocumentUploader({
         className={`relative group rounded-xl border border-dashed transition-all duration-200 cursor-pointer overflow-hidden p-4 flex flex-col items-center justify-center text-center ${
           isDragging
             ? "border-[#836182] bg-[#836182]/10"
+            : error
+            ? "border-red-400 dark:border-red-500/80 bg-red-50/30 dark:bg-red-500/5 hover:border-red-500"
             : value
             ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-[#836182]"
             : "border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/30 hover:border-[#836182]"
@@ -204,11 +209,14 @@ export function DocumentUploader({
         id={id}
         type="text"
         required={required}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="text-xs font-mono bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+        className={fieldControlClass(Boolean(error), "text-xs font-mono")}
       />
+      <FormFieldError id={`${id}-error`} message={error} />
 
       {uploadError && (
         <div className="flex items-center gap-2 p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs">

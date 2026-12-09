@@ -14,13 +14,14 @@ import {
   handleActionError,
   recordAuditLog,
 } from "@/lib/core";
+import { isEventPast } from "@/lib/core/events";
 import {
   createEventSchema,
+  registerForEventSchema,
   updateEventSchema,
   type CreateEventInput,
   type UpdateEventInput,
 } from "@/validation/event";
-import { optionalPhoneFieldSchema } from "@/validation/patterns";
 
 function generateTicketCode(): string {
   const random = crypto.randomBytes(3).toString("hex").toUpperCase();
@@ -56,6 +57,7 @@ export async function createEventAction(data: CreateEventInput) {
         endDate: v.endDate ? new Date(v.endDate) : null,
         capacity: v.capacity ?? null,
         published: v.published,
+        isPast: v.isPast,
         createdById: guard.session.userId,
       },
     });
@@ -65,7 +67,11 @@ export async function createEventAction(data: CreateEventInput) {
       action: "EVENT_CREATED",
       entity: "Event",
       entityId: event.id,
-      metadata: { title: event.title, startDate: event.startDate.toISOString() },
+      metadata: {
+        title: event.title,
+        startDate: event.startDate.toISOString(),
+        isPast: event.isPast,
+      },
     });
 
     revalidatePath("/evenements");
@@ -122,6 +128,7 @@ export async function updateEventAction(eventId: string, data: UpdateEventInput)
     if (v.endDate !== undefined) payload.endDate = v.endDate ? new Date(v.endDate) : null;
     if (v.capacity !== undefined) payload.capacity = v.capacity;
     if (v.published !== undefined) payload.published = v.published;
+    if (v.isPast !== undefined) payload.isPast = v.isPast;
 
     const updated = await prisma.event.update({
       where: { id: eventId },
@@ -244,23 +251,21 @@ export async function registerForEventAction(eventId: string, phone?: string) {
     };
   }
 
-  let sanitizedPhone: string | null = null;
-  if (phone !== undefined && phone.trim().length > 0) {
-    const phoneParsed = optionalPhoneFieldSchema.safeParse(phone);
-    if (!phoneParsed.success) {
-      return {
-        success: false,
-        message:
-          phoneParsed.error.issues[0]?.message || "Numéro de téléphone invalide.",
-      };
-    }
-    sanitizedPhone = phoneParsed.data?.trim() || null;
+  const parsed = registerForEventSchema.safeParse({ eventId, phone });
+  if (!parsed.success) {
+    return {
+      success: false,
+      message:
+        parsed.error.issues[0]?.message || "Données d'inscription invalides.",
+    };
   }
+  const validatedEventId = parsed.data.eventId;
+  const sanitizedPhone = parsed.data.phone?.trim() || null;
 
   try {
     const txResult = await prisma.$transaction(async (tx) => {
       const ev = await tx.event.findUnique({
-        where: { id: eventId },
+        where: { id: validatedEventId },
         include: { _count: { select: { registrations: true } } },
       });
 
@@ -268,8 +273,15 @@ export async function registerForEventAction(eventId: string, phone?: string) {
         return { ok: false as const, message: "Événement introuvable ou fermé." };
       }
 
+      if (isEventPast({ isPast: ev.isPast, startDate: ev.startDate })) {
+        return {
+          ok: false as const,
+          message: "Cet événement est déjà passé, les inscriptions sont fermées.",
+        };
+      }
+
       const existing = await tx.eventRegistration.findUnique({
-        where: { eventId_userId: { eventId, userId: session.userId } },
+        where: { eventId_userId: { eventId: validatedEventId, userId: session.userId } },
       });
 
       if (existing) {
@@ -286,7 +298,7 @@ export async function registerForEventAction(eventId: string, phone?: string) {
       const ticketCode = generateTicketCode();
       const reg = await tx.eventRegistration.create({
         data: {
-          eventId,
+          eventId: validatedEventId,
           userId: session.userId,
           ticketCode,
           phone: sanitizedPhone,

@@ -11,6 +11,8 @@ import {
 import { toggleProgramActiveAction } from "@/actions/program";
 import { PROGRAM_POLES } from "@/lib/constants/platform";
 import type { ProgramWithStatus } from "@/lib/core/program-settings";
+import { toggleProgramActiveSchema } from "@/validation/program";
+import { extractZodFieldErrors } from "@/lib/core/form-errors";
 
 interface ProgramSettingsManagerProps {
   initialPrograms: ProgramWithStatus[];
@@ -32,10 +34,24 @@ export function ProgramSettingsManager({
   const handleToggle = async (slug: string, nextActive: boolean) => {
     if (pendingSlug !== null) return;
     setFeedback(null);
-    setPendingSlug(slug);
+
+    const parsed = toggleProgramActiveSchema.safeParse({
+      slug,
+      active: nextActive,
+    });
+    if (!parsed.success) {
+      const errs = extractZodFieldErrors(parsed.error);
+      setFeedback({
+        type: "error",
+        text: Object.values(errs).join(" ") || "Paramètre de programme invalide.",
+      });
+      return;
+    }
+
+    setPendingSlug(parsed.data.slug);
 
     try {
-      const res = await toggleProgramActiveAction({ slug, active: nextActive });
+      const res = await toggleProgramActiveAction(parsed.data);
       if (res.success) {
         setPrograms((prev) =>
           prev.map((program) =>

@@ -55,6 +55,7 @@ export default async function AdminEvenementsPage({
     imageUrl: ev.imageUrl,
     startDateInput: toDateTimeLocal(ev.startDate),
     endDateInput: toDateTimeLocal(ev.endDate),
+    startDateIso: ev.startDate.toISOString(),
     startDateFormatted: ev.startDate.toLocaleDateString("fr-FR", {
       day: "numeric",
       month: "short",
@@ -64,6 +65,7 @@ export default async function AdminEvenementsPage({
     }),
     capacity: ev.capacity,
     published: ev.published,
+    isPast: ev.isPast,
     createdById: ev.createdById,
     registrations: ev.registrations.map((r) => ({
       id: r.id,

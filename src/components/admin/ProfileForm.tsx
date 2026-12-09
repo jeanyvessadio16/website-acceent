@@ -7,12 +7,26 @@ import {
   Lock,
   Phone,
   CheckCircle2,
-  AlertCircle,
   Loader2,
   Save,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { updateProfileAction } from "@/actions/user";
 import { updateProfileSchema } from "@/validation/user";
+import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  fieldSelectClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,25 +56,22 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
   const [telephone, setTelephone] = useState(initialUser.telephone || "");
   const [sdh, setSdh] = useState<boolean>(initialUser.sdh);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(
-    null
-  );
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage(null);
+    const form = e.currentTarget;
+    setSuccessMsg(null);
+    setErrorMsg(null);
+    setFieldErrors({});
 
     const trimmedAge = ageStr.trim();
-    const parsedAge = Number(trimmedAge);
-    if (!trimmedAge || Number.isNaN(parsedAge) || !Number.isInteger(parsedAge)) {
-      setMessage({
-        type: "error",
-        text: "Veuillez saisir un âge entier valide (entre 10 et 120 ans).",
-      });
-      return;
-    }
+    const parsedAge = trimmedAge === "" ? undefined : Number(trimmedAge);
 
     const payload = {
       firstname,
@@ -75,10 +86,8 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 
     const validation = updateProfileSchema.safeParse(payload);
     if (!validation.success) {
-      setMessage({
-        type: "error",
-        text: validation.error.issues[0]?.message || "Veuillez vérifier les champs saisis.",
-      });
+      setFieldErrors(extractZodFieldErrors(validation.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -86,13 +95,18 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
     try {
       const res = await updateProfileAction(validation.data);
       if (res.success) {
-        setMessage({ type: "success", text: res.message });
+        setSuccessMsg(res.message);
         setPassword("");
       } else {
-        setMessage({ type: "error", text: res.message });
+        const mapped = applyServerActionErrors(res);
+        setFieldErrors(mapped.fieldErrors);
+        setErrorMsg(mapped.formError);
+        if (Object.keys(mapped.fieldErrors).length > 0) {
+          focusFirstInvalidField(form);
+        }
       }
     } catch {
-      setMessage({ type: "error", text: "Une erreur inattendue est survenue." });
+      setErrorMsg("Une erreur inattendue est survenue.");
     } finally {
       setLoading(false);
     }
@@ -115,28 +129,23 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
         </div>
       </div>
 
-      {message && (
+      {successMsg && (
         <div
-          role="alert"
-          className={`flex items-start gap-2.5 p-4 rounded-xl border text-xs ${message.type === "success"
-            ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/25 dark:text-emerald-300"
-            : "bg-red-50 border-red-200 text-red-800 dark:bg-red-500/10 dark:border-red-500/25 dark:text-red-300"
-            }`}
+          role="status"
+          className="flex items-start gap-2.5 p-4 rounded-xl border text-xs bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/25 dark:text-emerald-300 animate-in fade-in slide-in-from-top-1 duration-150"
         >
-          {message.type === "success" ? (
-            <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
-          ) : (
-            <AlertCircle className="size-4 shrink-0 mt-0.5" />
-          )}
-          <span>{message.text}</span>
+          <CheckCircle2 className="size-4 shrink-0 mt-0.5" aria-hidden />
+          <span>{successMsg}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <FormValidationSummary fieldErrors={fieldErrors} serverError={errorMsg} />
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="profile-firstname" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
-              Prénom *
+              Prénom <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
@@ -144,16 +153,22 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                 id="profile-firstname"
                 type="text"
                 value={firstname}
-                onChange={(e) => setFirstname(e.target.value)}
+                onChange={(e) => {
+                  setFirstname(e.target.value);
+                  setFieldErrors((prev) => clearFieldError(prev, "firstname"));
+                }}
+                aria-invalid={Boolean(fieldErrors.firstname)}
+                aria-describedby={fieldErrors.firstname ? "profile-firstname-error" : undefined}
                 required
-                className="h-10 pl-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                className={fieldControlClass(Boolean(fieldErrors.firstname), "h-10 pl-10")}
               />
             </div>
+            <FormFieldError id="profile-firstname-error" message={fieldErrors.firstname} />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="profile-lastname" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
-              Nom *
+              Nom <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
@@ -161,11 +176,17 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                 id="profile-lastname"
                 type="text"
                 value={lastname}
-                onChange={(e) => setLastname(e.target.value)}
+                onChange={(e) => {
+                  setLastname(e.target.value);
+                  setFieldErrors((prev) => clearFieldError(prev, "lastname"));
+                }}
+                aria-invalid={Boolean(fieldErrors.lastname)}
+                aria-describedby={fieldErrors.lastname ? "profile-lastname-error" : undefined}
                 required
-                className="h-10 pl-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                className={fieldControlClass(Boolean(fieldErrors.lastname), "h-10 pl-10")}
               />
             </div>
+            <FormFieldError id="profile-lastname-error" message={fieldErrors.lastname} />
           </div>
         </div>
 
@@ -183,7 +204,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                 readOnly
                 disabled
                 aria-readonly="true"
-                className="h-10 pl-10 pr-9 bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                className="h-10 pl-10 pr-9 rounded-xl bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"
               />
               <Lock className="absolute right-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" aria-hidden />
             </div>
@@ -194,7 +215,7 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="profile-telephone" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
-              Téléphone *
+              Téléphone <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
@@ -202,19 +223,25 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
                 id="profile-telephone"
                 type="tel"
                 value={telephone}
-                onChange={(e) => setTelephone(e.target.value)}
+                onChange={(e) => {
+                  setTelephone(e.target.value);
+                  setFieldErrors((prev) => clearFieldError(prev, "telephone"));
+                }}
+                aria-invalid={Boolean(fieldErrors.telephone)}
+                aria-describedby={fieldErrors.telephone ? "profile-telephone-error" : undefined}
                 placeholder="+221 77 123 45 67"
                 required
-                className="h-10 pl-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                className={fieldControlClass(Boolean(fieldErrors.telephone), "h-10 pl-10")}
               />
             </div>
+            <FormFieldError id="profile-telephone-error" message={fieldErrors.telephone} />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="profile-age" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
-              Âge *
+              Âge <span className="text-red-500">*</span>
             </Label>
             <Input
               id="profile-age"
@@ -223,63 +250,87 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
               max={120}
               step={1}
               value={ageStr}
-              onChange={(e) => setAgeStr(e.target.value)}
+              onChange={(e) => {
+                setAgeStr(e.target.value);
+                setFieldErrors((prev) => clearFieldError(prev, "age"));
+              }}
+              aria-invalid={Boolean(fieldErrors.age)}
+              aria-describedby={fieldErrors.age ? "profile-age-error" : undefined}
               placeholder="22"
               required
-              className="h-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+              className={fieldControlClass(Boolean(fieldErrors.age), "h-10")}
             />
+            <FormFieldError id="profile-age-error" message={fieldErrors.age} />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="profile-sexe" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
-              Sexe *
+              Sexe <span className="text-red-500">*</span>
             </Label>
             <select
               id="profile-sexe"
               value={sexe}
-              onChange={(e) => setSexe(e.target.value as "HOMME" | "FEMME")}
+              onChange={(e) => {
+                setSexe(e.target.value as "HOMME" | "FEMME");
+                setFieldErrors((prev) => clearFieldError(prev, "sexe"));
+              }}
+              aria-invalid={Boolean(fieldErrors.sexe)}
+              aria-describedby={fieldErrors.sexe ? "profile-sexe-error" : undefined}
               required
-              className="w-full h-10 rounded-md px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white"
+              className={fieldSelectClass(Boolean(fieldErrors.sexe))}
             >
               <option value="HOMME">Homme</option>
               <option value="FEMME">Femme</option>
             </select>
+            <FormFieldError id="profile-sexe-error" message={fieldErrors.sexe} />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="profile-milieu" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
-              Milieu de résidence *
+              Milieu de résidence <span className="text-red-500">*</span>
             </Label>
             <select
               id="profile-milieu"
               value={milieuResidence}
-              onChange={(e) => setMilieuResidence(e.target.value as "RURAL" | "URBAIN")}
+              onChange={(e) => {
+                setMilieuResidence(e.target.value as "RURAL" | "URBAIN");
+                setFieldErrors((prev) => clearFieldError(prev, "milieuResidence"));
+              }}
+              aria-invalid={Boolean(fieldErrors.milieuResidence)}
+              aria-describedby={fieldErrors.milieuResidence ? "profile-milieu-error" : undefined}
               required
-              className="w-full h-10 rounded-md px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white"
+              className={fieldSelectClass(Boolean(fieldErrors.milieuResidence))}
             >
               <option value="URBAIN">Urbain</option>
               <option value="RURAL">Rural</option>
             </select>
+            <FormFieldError id="profile-milieu-error" message={fieldErrors.milieuResidence} />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="profile-sdh" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
-              SDH (Handicap) *
+              SDH (Handicap) <span className="text-red-500">*</span>
             </Label>
             <select
               id="profile-sdh"
               value={sdh ? "OUI" : "NON"}
-              onChange={(e) => setSdh(e.target.value === "OUI")}
+              onChange={(e) => {
+                setSdh(e.target.value === "OUI");
+                setFieldErrors((prev) => clearFieldError(prev, "sdh"));
+              }}
+              aria-invalid={Boolean(fieldErrors.sdh)}
+              aria-describedby={fieldErrors.sdh ? "profile-sdh-error" : undefined}
               required
-              className="w-full h-10 rounded-md px-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white"
+              className={fieldSelectClass(Boolean(fieldErrors.sdh))}
             >
               <option value="NON">Non</option>
               <option value="OUI">Oui</option>
             </select>
+            <FormFieldError id="profile-sdh-error" message={fieldErrors.sdh} />
           </div>
         </div>
 
-        <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div className="space-y-1.5 pt-3 border-t border-slate-200 dark:border-slate-800">
           <Label htmlFor="profile-password" className="text-slate-700 dark:text-slate-300 text-xs font-semibold">
             Nouveau mot de passe{" "}
             <span className="text-slate-400 font-normal">(optionnel)</span>
@@ -288,13 +339,27 @@ export function ProfileForm({ initialUser }: ProfileFormProps) {
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
             <Input
               id="profile-password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setFieldErrors((prev) => clearFieldError(prev, "password"));
+              }}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? "profile-password-error" : undefined}
               placeholder="Min. 8 caractères (A-z, 0-9, @$!%*?&)"
-              className="h-10 pl-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+              className={fieldControlClass(Boolean(fieldErrors.password), "h-10 pl-10 pr-10")}
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
           </div>
+          <FormFieldError id="profile-password-error" message={fieldErrors.password} />
         </div>
 
         <div className="pt-2 flex justify-end">

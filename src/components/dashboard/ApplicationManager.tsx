@@ -33,6 +33,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { DocumentUploader } from "@/components/shared/DocumentUploader";
 import { submitApplicationSchema } from "@/validation/application";
+import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormCharCounter,
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  fieldSelectClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
 
 export interface MemberApplicationItem {
   id: string;
@@ -83,12 +97,14 @@ export function ApplicationManager({
 
   const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const handleOpenCreate = () => {
     if (!hasAvailablePrograms) return;
     setErrorMsg(null);
+    setFieldErrors({});
     if (!availablePrograms.some((p) => p.slug === programSlug)) {
       setProgramSlug(availablePrograms[0].slug);
     }
@@ -100,9 +116,11 @@ export function ApplicationManager({
     setIsModalOpen(true);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setFieldErrors({});
 
     if (!availablePrograms.some((p) => p.slug === effectiveProgramSlug)) {
       setErrorMsg("Aucun programme n'est actuellement ouvert aux candidatures.");
@@ -119,7 +137,8 @@ export function ApplicationManager({
     };
     const parsed = submitApplicationSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -129,10 +148,16 @@ export function ApplicationManager({
     setLoading(false);
     if (res.success) {
       setIsModalOpen(false);
+      setFieldErrors({});
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 5000);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -323,13 +348,18 @@ export function ApplicationManager({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="relative w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Postuler à un programme
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Complétez votre dossier pour rejoindre la prochaine cohorte ACCEENT
-                </p>
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-xl bg-[#836182]/10 border border-[#836182]/25 flex items-center justify-center text-[#836182]">
+                  <FileText className="size-4" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    Postuler à un programme
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Complétez votre dossier pour rejoindre la prochaine cohorte ACCEENT
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -340,14 +370,9 @@ export function ApplicationManager({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+            <FormValidationSummary fieldErrors={fieldErrors} serverError={errorMsg} />
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="app-program" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Programme visé <span className="text-red-500">*</span>
@@ -355,8 +380,13 @@ export function ApplicationManager({
                 <select
                   id="app-program"
                   value={effectiveProgramSlug}
-                  onChange={(e) => setProgramSlug(e.target.value)}
-                  className="w-full h-10 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setProgramSlug(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "programSlug"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.programSlug)}
+                  aria-describedby={fieldErrors.programSlug ? "app-program-error" : undefined}
+                  className={fieldSelectClass(Boolean(fieldErrors.programSlug), "text-xs")}
                 >
                   {availablePrograms.map((prog) => (
                     <option key={prog.slug} value={prog.slug}>
@@ -364,6 +394,7 @@ export function ApplicationManager({
                     </option>
                   ))}
                 </select>
+                <FormFieldError id="app-program-error" message={fieldErrors.programSlug} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -377,9 +408,15 @@ export function ApplicationManager({
                     required
                     placeholder="+221 77 000 00 00"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setFieldErrors((prev) => clearFieldError(prev, "phone"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? "app-phone-error" : undefined}
+                    className={fieldControlClass(Boolean(fieldErrors.phone), "h-10")}
                   />
+                  <FormFieldError id="app-phone-error" message={fieldErrors.phone} />
                 </div>
 
                 <div className="space-y-1.5">
@@ -392,39 +429,60 @@ export function ApplicationManager({
                     required
                     placeholder="Ziguinchor"
                     value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                    onChange={(e) => {
+                      setCity(e.target.value);
+                      setFieldErrors((prev) => clearFieldError(prev, "city"));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.city)}
+                    aria-describedby={fieldErrors.city ? "app-city-error" : undefined}
+                    className={fieldControlClass(Boolean(fieldErrors.city), "h-10")}
                   />
+                  <FormFieldError id="app-city-error" message={fieldErrors.city} />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="app-project" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Nom du projet ou niveau scolaire (optionnel)
+                  Nom du projet ou niveau scolaire <span className="text-slate-400 font-normal">(optionnel)</span>
                 </Label>
                 <Input
                   id="app-project"
                   type="text"
                   placeholder="ex: Plateforme AgroTech Casamance / Terminale S2"
                   value={projectTitle}
-                  onChange={(e) => setProjectTitle(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  onChange={(e) => {
+                    setProjectTitle(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "projectTitle"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.projectTitle)}
+                  aria-describedby={fieldErrors.projectTitle ? "app-project-error" : undefined}
+                  className={fieldControlClass(Boolean(fieldErrors.projectTitle), "h-10")}
                 />
+                <FormFieldError id="app-project-error" message={fieldErrors.projectTitle} />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="app-motivation" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Présentation et motivation <span className="text-red-500">*</span>
-                </Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="app-motivation" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Présentation et motivation <span className="text-red-500">*</span>
+                  </Label>
+                  <FormCharCounter value={motivation} min={20} max={3000} />
+                </div>
                 <Textarea
                   id="app-motivation"
                   required
                   rows={5}
                   placeholder="Décrivez votre parcours, vos objectifs ou votre idée de projet (minimum 20 caractères)…"
                   value={motivation}
-                  onChange={(e) => setMotivation(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  onChange={(e) => {
+                    setMotivation(e.target.value);
+                    setFieldErrors((prev) => clearFieldError(prev, "motivation"));
+                  }}
+                  aria-invalid={Boolean(fieldErrors.motivation)}
+                  aria-describedby={fieldErrors.motivation ? "app-motivation-error" : undefined}
+                  className={fieldControlClass(Boolean(fieldErrors.motivation))}
                 />
+                <FormFieldError id="app-motivation-error" message={fieldErrors.motivation} />
               </div>
 
               <DocumentUploader
@@ -432,7 +490,11 @@ export function ApplicationManager({
                 label="CV, dossier de projet ou relevé (PDF/Word - optionnel)"
                 folder="applications"
                 value={documentUrl}
-                onChange={(url) => setDocumentUrl(url)}
+                onChange={(url) => {
+                  setDocumentUrl(url);
+                  setFieldErrors((prev) => clearFieldError(prev, "documentUrl"));
+                }}
+                error={fieldErrors.documentUrl}
                 placeholder="Ou lien Google Drive / PDF de votre dossier…"
               />
 

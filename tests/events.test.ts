@@ -1,0 +1,51 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { isEventPast, SAME_DAY_EVENT_GRACE_MS } from "@/lib/core/events";
+import { createEventSchema, updateEventSchema } from "@/validation/event";
+
+describe("Event Past/Upcoming Status", () => {
+  it("classe immédiatement comme passé un événement marqué isPast=true même avec une date future", () => {
+    const nowMs = Date.parse("2026-12-09T12:00:00.000Z");
+    assert.equal(
+      isEventPast({ isPast: true, startDate: "2026-12-20T10:00:00.000Z" }, nowMs),
+      true
+    );
+    assert.equal(
+      isEventPast({ isPast: true, startDate: new Date("2026-12-09T15:00:00.000Z") }, nowMs),
+      true
+    );
+  });
+
+  it("garde à venir un événement récent (< 12 h) non marqué passé et bascule au-delà de 12 h", () => {
+    const nowMs = Date.parse("2026-12-09T18:00:00.000Z");
+    const futureDate = new Date(nowMs + 60 * 60 * 1000);
+    const sameDayRecent = new Date(nowMs - (SAME_DAY_EVENT_GRACE_MS - 60_000));
+    const expiredDate = new Date(nowMs - (SAME_DAY_EVENT_GRACE_MS + 60_000));
+
+    assert.equal(isEventPast({ isPast: false, startDate: futureDate }, nowMs), false);
+    assert.equal(isEventPast({ isPast: false, startDate: sameDayRecent }, nowMs), false);
+    assert.equal(isEventPast({ isPast: false, startDate: expiredDate }, nowMs), true);
+  });
+
+  it("valide isPast dans createEventSchema et updateEventSchema", () => {
+    const defaultParsed = createEventSchema.parse({
+      title: "Atelier Entrepreneuriat",
+      description: "Session pratique à Ziguinchor pour les jeunes porteurs de projets.",
+      location: "Ziguinchor",
+      startDate: "2026-12-15T10:00",
+    });
+    assert.equal(defaultParsed.isPast, false);
+
+    const pastParsed = createEventSchema.parse({
+      title: "Forum Passé 2025",
+      description: "Édition archivée du forum de l'entrepreneur en Casamance.",
+      location: "Ziguinchor",
+      startDate: "2025-11-10T09:00",
+      isPast: true,
+    });
+    assert.equal(pastParsed.isPast, true);
+
+    const partialUpdate = updateEventSchema.parse({ isPast: true });
+    assert.equal(partialUpdate.isPast, true);
+  });
+});

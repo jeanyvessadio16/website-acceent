@@ -25,6 +25,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { sendCampaignSchema } from "@/validation/newsletter";
+import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormCharCounter,
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
 
 export interface SubscriberItem {
   id: string;
@@ -74,6 +87,7 @@ export function NewsletterManager({
   const [includeMembers, setIncludeMembers] = useState(true);
 
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -90,13 +104,21 @@ export function NewsletterManager({
           post.content.length > 700 ? "…" : ""
         }\n\nRetrouvez l'article complet et toutes nos initiatives sur le site officiel ACCEENT.`
       );
+      setFieldErrors((prev) => {
+        let next = clearFieldError(prev, "subject");
+        next = clearFieldError(next, "previewText");
+        next = clearFieldError(next, "content");
+        return next;
+      });
     }
   };
 
-  const handleSendCampaign = async (e: React.FormEvent) => {
+  const handleSendCampaign = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setErrorMsg(null);
     setSuccessMsg(null);
+    setFieldErrors({});
 
     const payload = {
       subject,
@@ -107,7 +129,8 @@ export function NewsletterManager({
     };
     const parsed = sendCampaignSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -121,8 +144,14 @@ export function NewsletterManager({
       setPreviewText("");
       setContent("");
       setSelectedPostId("");
+      setFieldErrors({});
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -170,7 +199,7 @@ export function NewsletterManager({
         </div>
       )}
 
-      {errorMsg && (
+      {errorMsg && tab !== "compose" && (
         <div className="flex items-center gap-3 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-sm font-medium">
           <AlertCircle className="size-5 shrink-0" />
           <span>{errorMsg}</span>
@@ -196,15 +225,18 @@ export function NewsletterManager({
 
       {tab === "compose" && (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 max-w-3xl shadow-xs">
+          <FormValidationSummary fieldErrors={fieldErrors} serverError={errorMsg} />
+
           <div className="space-y-1.5">
-            <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1.5">
+            <Label htmlFor="nl-prefill-post" className="text-xs text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1.5">
               <Sparkles className="size-3.5 text-[#836182]" />
               Pré-remplir à partir d&apos;un article publié (optionnel)
             </Label>
             <select
+              id="nl-prefill-post"
               value={selectedPostId}
               onChange={(e) => handlePrefillPost(e.target.value)}
-              className="w-full h-10 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+              className="w-full h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white outline-none focus:border-[#836182] focus:ring-2 focus:ring-[#836182]/20 transition-all"
             >
               <option value="">— Rédiger un message libre —</option>
               {recentPosts.map((p) => (
@@ -215,44 +247,68 @@ export function NewsletterManager({
             </select>
           </div>
 
-          <form onSubmit={handleSendCampaign} className="space-y-4">
+          <form onSubmit={handleSendCampaign} noValidate className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                Objet de l&apos;e-mail *
+              <Label htmlFor="nl-subject" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                Objet de l&apos;e-mail <span className="text-red-500">*</span>
               </Label>
               <Input
+                id="nl-subject"
                 required
                 value={subject}
-                onChange={(e) => setSubject(e.target.value)}
+                onChange={(e) => {
+                  setSubject(e.target.value);
+                  setFieldErrors((prev) => clearFieldError(prev, "subject"));
+                }}
+                aria-invalid={Boolean(fieldErrors.subject)}
+                aria-describedby={fieldErrors.subject ? "nl-subject-error" : undefined}
                 placeholder="ex: Nouveaux programmes & ateliers à Ziguinchor"
-                className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                className={fieldControlClass(Boolean(fieldErrors.subject), "h-10")}
               />
+              <FormFieldError id="nl-subject-error" message={fieldErrors.subject} />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                Accroche / Sous-titre (optionnel)
+              <Label htmlFor="nl-previewText" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                Accroche / Sous-titre <span className="text-slate-400 font-normal">(optionnel)</span>
               </Label>
               <Input
+                id="nl-previewText"
                 value={previewText}
-                onChange={(e) => setPreviewText(e.target.value)}
+                onChange={(e) => {
+                  setPreviewText(e.target.value);
+                  setFieldErrors((prev) => clearFieldError(prev, "previewText"));
+                }}
+                aria-invalid={Boolean(fieldErrors.previewText)}
+                aria-describedby={fieldErrors.previewText ? "nl-previewText-error" : undefined}
                 placeholder="Phrase d'introduction affichée en haut du message…"
-                className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                className={fieldControlClass(Boolean(fieldErrors.previewText), "h-10")}
               />
+              <FormFieldError id="nl-previewText-error" message={fieldErrors.previewText} />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                Contenu du message *
-              </Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="nl-content" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                  Contenu du message <span className="text-red-500">*</span>
+                </Label>
+                <FormCharCounter value={content} min={15} max={20000} />
+              </div>
               <Textarea
+                id="nl-content"
                 required
                 rows={8}
                 value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Rédigez votre newsletter destinée aux abonnés et membres d'ACCEENT…"
-                className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                onChange={(e) => {
+                  setContent(e.target.value);
+                  setFieldErrors((prev) => clearFieldError(prev, "content"));
+                }}
+                aria-invalid={Boolean(fieldErrors.content)}
+                aria-describedby={fieldErrors.content ? "nl-content-error" : undefined}
+                placeholder="Rédigez votre newsletter destinée aux abonnés et membres d'ACCEENT (minimum 15 caractères)…"
+                className={fieldControlClass(Boolean(fieldErrors.content))}
               />
+              <FormFieldError id="nl-content-error" message={fieldErrors.content} />
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">

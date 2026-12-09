@@ -11,6 +11,7 @@ import { checkDistributedRateLimit, getClientIp, handleActionError, recordAuditL
 import {
   subscribeNewsletterSchema,
   sendCampaignSchema,
+  updateNewsletterPrefSchema,
   type SubscribeNewsletterInput,
   type SendCampaignInput,
 } from "@/validation/newsletter";
@@ -73,10 +74,18 @@ export async function updateMemberNewsletterPrefAction(optIn: boolean) {
     return { success: false, message: "Session invalide." };
   }
 
+  const parsed = updateNewsletterPrefSchema.safeParse({ optIn });
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: parsed.error.issues[0]?.message || "Préférence d'abonnement invalide.",
+    };
+  }
+
   try {
     await prisma.user.update({
       where: { id: session.userId },
-      data: { newsletterOptIn: Boolean(optIn) },
+      data: { newsletterOptIn: parsed.data.optIn },
     });
 
     revalidatePath("/dashboard/profil");
@@ -84,7 +93,7 @@ export async function updateMemberNewsletterPrefAction(optIn: boolean) {
 
     return {
       success: true,
-      message: optIn
+      message: parsed.data.optIn
         ? "Vous recevrez désormais les actualités et campagnes ACCEENT."
         : "Vous êtes désabonné·e des envois communautaires.",
     };

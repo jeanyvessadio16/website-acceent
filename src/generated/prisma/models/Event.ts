@@ -48,6 +48,7 @@ export type EventMinAggregateOutputType = {
   endDate: Date | null
   capacity: number | null
   published: boolean | null
+  isPast: boolean | null
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -67,6 +68,7 @@ export type EventMaxAggregateOutputType = {
   endDate: Date | null
   capacity: number | null
   published: boolean | null
+  isPast: boolean | null
   createdById: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -86,6 +88,7 @@ export type EventCountAggregateOutputType = {
   endDate: number
   capacity: number
   published: number
+  isPast: number
   createdById: number
   createdAt: number
   updatedAt: number
@@ -115,6 +118,7 @@ export type EventMinAggregateInputType = {
   endDate?: true
   capacity?: true
   published?: true
+  isPast?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -134,6 +138,7 @@ export type EventMaxAggregateInputType = {
   endDate?: true
   capacity?: true
   published?: true
+  isPast?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -153,6 +158,7 @@ export type EventCountAggregateInputType = {
   endDate?: true
   capacity?: true
   published?: true
+  isPast?: true
   createdById?: true
   createdAt?: true
   updatedAt?: true
@@ -259,6 +265,7 @@ export type EventGroupByOutputType = {
   endDate: Date | null
   capacity: number | null
   published: boolean
+  isPast: boolean
   createdById: string
   createdAt: Date
   updatedAt: Date
@@ -301,6 +308,7 @@ export type EventWhereInput = {
   endDate?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   capacity?: Prisma.IntNullableFilter<"Event"> | number | null
   published?: Prisma.BoolFilter<"Event"> | boolean
+  isPast?: Prisma.BoolFilter<"Event"> | boolean
   createdById?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -322,6 +330,7 @@ export type EventOrderByWithRelationInput = {
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
   published?: Prisma.SortOrder
+  isPast?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -346,6 +355,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   endDate?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   capacity?: Prisma.IntNullableFilter<"Event"> | number | null
   published?: Prisma.BoolFilter<"Event"> | boolean
+  isPast?: Prisma.BoolFilter<"Event"> | boolean
   createdById?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -367,6 +377,7 @@ export type EventOrderByWithAggregationInput = {
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
   published?: Prisma.SortOrder
+  isPast?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -394,6 +405,7 @@ export type EventScalarWhereWithAggregatesInput = {
   endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
   capacity?: Prisma.IntNullableWithAggregatesFilter<"Event"> | number | null
   published?: Prisma.BoolWithAggregatesFilter<"Event"> | boolean
+  isPast?: Prisma.BoolWithAggregatesFilter<"Event"> | boolean
   createdById?: Prisma.StringWithAggregatesFilter<"Event"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
@@ -413,6 +425,7 @@ export type EventCreateInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedEventsInput
@@ -433,6 +446,7 @@ export type EventUncheckedCreateInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -453,6 +467,7 @@ export type EventUpdateInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedEventsNestedInput
@@ -473,6 +488,7 @@ export type EventUncheckedUpdateInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -493,6 +509,7 @@ export type EventCreateManyInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -512,6 +529,7 @@ export type EventUpdateManyMutationInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -530,6 +548,7 @@ export type EventUncheckedUpdateManyInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -559,6 +578,7 @@ export type EventCountOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
   published?: Prisma.SortOrder
+  isPast?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -582,6 +602,7 @@ export type EventMaxOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
   published?: Prisma.SortOrder
+  isPast?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -601,6 +622,7 @@ export type EventMinOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   capacity?: Prisma.SortOrder
   published?: Prisma.SortOrder
+  isPast?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -697,6 +719,7 @@ export type EventCreateWithoutCreatedByInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   registrations?: Prisma.EventRegistrationCreateNestedManyWithoutEventInput
@@ -716,6 +739,7 @@ export type EventUncheckedCreateWithoutCreatedByInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   registrations?: Prisma.EventRegistrationUncheckedCreateNestedManyWithoutEventInput
@@ -764,6 +788,7 @@ export type EventScalarWhereInput = {
   endDate?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   capacity?: Prisma.IntNullableFilter<"Event"> | number | null
   published?: Prisma.BoolFilter<"Event"> | boolean
+  isPast?: Prisma.BoolFilter<"Event"> | boolean
   createdById?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -783,6 +808,7 @@ export type EventCreateWithoutRegistrationsInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedEventsInput
@@ -802,6 +828,7 @@ export type EventUncheckedCreateWithoutRegistrationsInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -837,6 +864,7 @@ export type EventUpdateWithoutRegistrationsInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedEventsNestedInput
@@ -856,6 +884,7 @@ export type EventUncheckedUpdateWithoutRegistrationsInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -875,6 +904,7 @@ export type EventCreateManyCreatedByInput = {
   endDate?: Date | string | null
   capacity?: number | null
   published?: boolean
+  isPast?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -893,6 +923,7 @@ export type EventUpdateWithoutCreatedByInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   registrations?: Prisma.EventRegistrationUpdateManyWithoutEventNestedInput
@@ -912,6 +943,7 @@ export type EventUncheckedUpdateWithoutCreatedByInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   registrations?: Prisma.EventRegistrationUncheckedUpdateManyWithoutEventNestedInput
@@ -931,6 +963,7 @@ export type EventUncheckedUpdateManyWithoutCreatedByInput = {
   endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPast?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -980,6 +1013,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   endDate?: boolean
   capacity?: boolean
   published?: boolean
+  isPast?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1002,6 +1036,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   endDate?: boolean
   capacity?: boolean
   published?: boolean
+  isPast?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1022,6 +1057,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   endDate?: boolean
   capacity?: boolean
   published?: boolean
+  isPast?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1042,12 +1078,13 @@ export type EventSelectScalar = {
   endDate?: boolean
   capacity?: boolean
   published?: boolean
+  isPast?: boolean
   createdById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "description" | "pole" | "location" | "isOnline" | "meetingUrl" | "imageUrl" | "startDate" | "endDate" | "capacity" | "published" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "description" | "pole" | "location" | "isOnline" | "meetingUrl" | "imageUrl" | "startDate" | "endDate" | "capacity" | "published" | "isPast" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   registrations?: boolean | Prisma.Event$registrationsArgs<ExtArgs>
@@ -1080,6 +1117,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     endDate: Date | null
     capacity: number | null
     published: boolean
+    isPast: boolean
     createdById: string
     createdAt: Date
     updatedAt: Date
@@ -1521,6 +1559,7 @@ export interface EventFieldRefs {
   readonly endDate: Prisma.FieldRef<"Event", 'DateTime'>
   readonly capacity: Prisma.FieldRef<"Event", 'Int'>
   readonly published: Prisma.FieldRef<"Event", 'Boolean'>
+  readonly isPast: Prisma.FieldRef<"Event", 'Boolean'>
   readonly createdById: Prisma.FieldRef<"Event", 'String'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Event", 'DateTime'>

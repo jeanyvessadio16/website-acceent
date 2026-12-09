@@ -183,6 +183,7 @@ model Event {
   endDate       DateTime?
   capacity      Int?
   published     Boolean             @default(true)
+  isPast        Boolean             @default(false)
   createdById   String
   createdBy     User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
   registrations EventRegistration[]
@@ -191,6 +192,7 @@ model Event {
 
   @@index([createdById])
   @@index([published, startDate])
+  @@index([published, isPast, startDate])
   @@map("events")
 }
 

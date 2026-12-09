@@ -34,6 +34,20 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { POST_CATEGORIES, type PostCategoryKey } from "@/lib/constants/platform";
 import { createPostSchema, updatePostSchema } from "@/validation/post";
 import {
+  applyServerActionErrors,
+  clearFieldError,
+  extractZodFieldErrors,
+  type FieldErrors,
+} from "@/lib/core/form-errors";
+import {
+  FormCharCounter,
+  FormFieldError,
+  FormValidationSummary,
+  fieldControlClass,
+  fieldSelectClass,
+  focusFirstInvalidField,
+} from "@/components/shared/FormFieldError";
+import {
   Pagination,
   PaginationContent,
   PaginationItem,
@@ -113,6 +127,8 @@ export function ArticleList({
 
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
+  const [createFieldErrors, setCreateFieldErrors] = useState<FieldErrors>({});
+  const [editFieldErrors, setEditFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -162,12 +178,15 @@ export function ArticleList({
     setCreateTagsInput("");
     setCreatePublished(true);
     setErrorMsg(null);
+    setCreateFieldErrors({});
     setIsCreateOpen(true);
   };
 
-  const handleCreatePost = async (e: React.FormEvent) => {
+  const handleCreatePost = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setCreateFieldErrors({});
 
     const payload = {
       title: createTitle,
@@ -183,7 +202,8 @@ export function ArticleList({
 
     const parsed = createPostSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setCreateFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -193,10 +213,16 @@ export function ArticleList({
     setModalLoading(false);
     if (res.success) {
       setIsCreateOpen(false);
+      setCreateFieldErrors({});
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 4000);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setCreateFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -210,12 +236,15 @@ export function ArticleList({
     setEditTagsInput((article.tags || []).join(", "));
     setEditPublished(article.published);
     setErrorMsg(null);
+    setEditFieldErrors({});
   };
 
-  const handleSaveEdit = async (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingArticle) return;
+    const form = e.currentTarget;
     setErrorMsg(null);
+    setEditFieldErrors({});
 
     const payload = {
       title: editTitle,
@@ -229,7 +258,8 @@ export function ArticleList({
 
     const parsed = updatePostSchema.safeParse(payload);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message || "Veuillez vérifier les champs saisis.");
+      setEditFieldErrors(extractZodFieldErrors(parsed.error));
+      focusFirstInvalidField(form);
       return;
     }
 
@@ -239,10 +269,16 @@ export function ArticleList({
     setModalLoading(false);
     if (res.success) {
       setEditingArticle(null);
+      setEditFieldErrors({});
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 4000);
     } else {
-      setErrorMsg(res.message);
+      const mapped = applyServerActionErrors(res);
+      setEditFieldErrors(mapped.fieldErrors);
+      setErrorMsg(mapped.formError);
+      if (Object.keys(mapped.fieldErrors).length > 0) {
+        focusFirstInvalidField(form);
+      }
     }
   };
 
@@ -555,14 +591,9 @@ export function ArticleList({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs font-medium">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+            <FormValidationSummary fieldErrors={createFieldErrors} serverError={errorMsg} />
 
-            <form onSubmit={handleCreatePost} className="space-y-4">
+            <form onSubmit={handleCreatePost} noValidate className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="create-title" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
                   Titre de l&apos;article <span className="text-red-500">*</span>
@@ -573,9 +604,15 @@ export function ArticleList({
                   required
                   placeholder="ex: Lancement du programme Éducation Numérique 2026"
                   value={createTitle}
-                  onChange={(e) => setCreateTitle(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setCreateTitle(e.target.value);
+                    setCreateFieldErrors((prev) => clearFieldError(prev, "title"));
+                  }}
+                  aria-invalid={Boolean(createFieldErrors.title)}
+                  aria-describedby={createFieldErrors.title ? "create-title-error" : undefined}
+                  className={fieldControlClass(Boolean(createFieldErrors.title), "h-10")}
                 />
+                <FormFieldError id="create-title-error" message={createFieldErrors.title} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -586,8 +623,13 @@ export function ArticleList({
                   <select
                     id="create-category"
                     value={createCategory}
-                    onChange={(e) => setCreateCategory(e.target.value as PostCategoryKey)}
-                    className="w-full h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+                    onChange={(e) => {
+                      setCreateCategory(e.target.value as PostCategoryKey);
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "category"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.category)}
+                    aria-describedby={createFieldErrors.category ? "create-category-error" : undefined}
+                    className={fieldSelectClass(Boolean(createFieldErrors.category), "text-xs")}
                   >
                     {(Object.keys(POST_CATEGORIES) as PostCategoryKey[]).map((key) => (
                       <option key={key} value={key}>
@@ -595,6 +637,7 @@ export function ArticleList({
                       </option>
                     ))}
                   </select>
+                  <FormFieldError id="create-category-error" message={createFieldErrors.category} />
                 </div>
 
                 <div className="space-y-1.5">
@@ -606,9 +649,15 @@ export function ArticleList({
                     type="text"
                     placeholder="ex: Ziguinchor, Jeunesse, Innovation"
                     value={createTagsInput}
-                    onChange={(e) => setCreateTagsInput(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    onChange={(e) => {
+                      setCreateTagsInput(e.target.value);
+                      setCreateFieldErrors((prev) => clearFieldError(prev, "tags"));
+                    }}
+                    aria-invalid={Boolean(createFieldErrors.tags)}
+                    aria-describedby={createFieldErrors.tags ? "create-tags-error" : undefined}
+                    className={fieldControlClass(Boolean(createFieldErrors.tags), "h-10")}
                   />
+                  <FormFieldError id="create-tags-error" message={createFieldErrors.tags} />
                 </div>
               </div>
 
@@ -616,37 +665,56 @@ export function ArticleList({
                 id="create-imageUrl"
                 label="Image de couverture de l'article"
                 value={createImageUrl}
-                onChange={(url) => setCreateImageUrl(url)}
+                onChange={(url) => {
+                  setCreateImageUrl(url);
+                  setCreateFieldErrors((prev) => clearFieldError(prev, "imageUrl"));
+                }}
+                error={createFieldErrors.imageUrl}
               />
 
               <div className="space-y-1.5">
                 <Label htmlFor="create-link" className="text-xs text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1">
                   <LinkIcon className="size-3 text-[#836182]" />
-                  Lien externe / URL associée (optionnel)
+                  Lien externe / URL associée <span className="text-slate-400 font-normal">(optionnel)</span>
                 </Label>
                 <Input
                   id="create-link"
                   type="url"
                   placeholder="https://exemple.com/ressource-ou-document"
                   value={createLink}
-                  onChange={(e) => setCreateLink(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setCreateLink(e.target.value);
+                    setCreateFieldErrors((prev) => clearFieldError(prev, "link"));
+                  }}
+                  aria-invalid={Boolean(createFieldErrors.link)}
+                  aria-describedby={createFieldErrors.link ? "create-link-error" : undefined}
+                  className={fieldControlClass(Boolean(createFieldErrors.link), "h-10")}
                 />
+                <FormFieldError id="create-link-error" message={createFieldErrors.link} />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="create-content" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Contenu de l&apos;article <span className="text-red-500">*</span>
-                </Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="create-content" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Contenu de l&apos;article <span className="text-red-500">*</span>
+                  </Label>
+                  <FormCharCounter value={createContent} min={10} />
+                </div>
                 <Textarea
                   id="create-content"
                   required
                   rows={6}
-                  placeholder="Rédigez ici le contenu de votre article…"
+                  placeholder="Rédigez ici le contenu de votre article (minimum 10 caractères)…"
                   value={createContent}
-                  onChange={(e) => setCreateContent(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white resize-y"
+                  onChange={(e) => {
+                    setCreateContent(e.target.value);
+                    setCreateFieldErrors((prev) => clearFieldError(prev, "content"));
+                  }}
+                  aria-invalid={Boolean(createFieldErrors.content)}
+                  aria-describedby={createFieldErrors.content ? "create-content-error" : undefined}
+                  className={fieldControlClass(Boolean(createFieldErrors.content), "resize-y")}
                 />
+                <FormFieldError id="create-content-error" message={createFieldErrors.content} />
               </div>
 
               <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
@@ -721,26 +789,27 @@ export function ArticleList({
               </button>
             </div>
 
-            {errorMsg && (
-              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs font-medium">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
+            <FormValidationSummary fieldErrors={editFieldErrors} serverError={errorMsg} />
 
-            <form onSubmit={handleSaveEdit} className="space-y-4">
+            <form onSubmit={handleSaveEdit} noValidate className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="edit-title" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Titre de l&apos;article
+                  Titre de l&apos;article <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="edit-title"
                   type="text"
                   required
                   value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setEditTitle(e.target.value);
+                    setEditFieldErrors((prev) => clearFieldError(prev, "title"));
+                  }}
+                  aria-invalid={Boolean(editFieldErrors.title)}
+                  aria-describedby={editFieldErrors.title ? "edit-title-error" : undefined}
+                  className={fieldControlClass(Boolean(editFieldErrors.title), "h-10")}
                 />
+                <FormFieldError id="edit-title-error" message={editFieldErrors.title} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -751,8 +820,13 @@ export function ArticleList({
                   <select
                     id="edit-category"
                     value={editCategory}
-                    onChange={(e) => setEditCategory(e.target.value as PostCategoryKey)}
-                    className="w-full h-9 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 text-xs text-slate-900 dark:text-white"
+                    onChange={(e) => {
+                      setEditCategory(e.target.value as PostCategoryKey);
+                      setEditFieldErrors((prev) => clearFieldError(prev, "category"));
+                    }}
+                    aria-invalid={Boolean(editFieldErrors.category)}
+                    aria-describedby={editFieldErrors.category ? "edit-category-error" : undefined}
+                    className={fieldSelectClass(Boolean(editFieldErrors.category), "text-xs")}
                   >
                     {(Object.keys(POST_CATEGORIES) as PostCategoryKey[]).map((key) => (
                       <option key={key} value={key}>
@@ -760,6 +834,7 @@ export function ArticleList({
                       </option>
                     ))}
                   </select>
+                  <FormFieldError id="edit-category-error" message={editFieldErrors.category} />
                 </div>
 
                 <div className="space-y-1.5">
@@ -771,9 +846,15 @@ export function ArticleList({
                     type="text"
                     placeholder="ex: Ziguinchor, Jeunesse"
                     value={editTagsInput}
-                    onChange={(e) => setEditTagsInput(e.target.value)}
-                    className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    onChange={(e) => {
+                      setEditTagsInput(e.target.value);
+                      setEditFieldErrors((prev) => clearFieldError(prev, "tags"));
+                    }}
+                    aria-invalid={Boolean(editFieldErrors.tags)}
+                    aria-describedby={editFieldErrors.tags ? "edit-tags-error" : undefined}
+                    className={fieldControlClass(Boolean(editFieldErrors.tags), "h-10")}
                   />
+                  <FormFieldError id="edit-tags-error" message={editFieldErrors.tags} />
                 </div>
               </div>
 
@@ -781,36 +862,55 @@ export function ArticleList({
                 id="edit-imageUrl"
                 label="Image de couverture de l'article"
                 value={editImageUrl}
-                onChange={(url) => setEditImageUrl(url)}
+                onChange={(url) => {
+                  setEditImageUrl(url);
+                  setEditFieldErrors((prev) => clearFieldError(prev, "imageUrl"));
+                }}
+                error={editFieldErrors.imageUrl}
               />
 
               <div className="space-y-1.5">
                 <Label htmlFor="edit-link" className="text-xs text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1">
                   <LinkIcon className="size-3 text-[#836182]" />
-                  Lien externe / URL associée (optionnel)
+                  Lien externe / URL associée <span className="text-slate-400 font-normal">(optionnel)</span>
                 </Label>
                 <Input
                   id="edit-link"
                   type="url"
                   placeholder="https://exemple.com/..."
                   value={editLink}
-                  onChange={(e) => setEditLink(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setEditLink(e.target.value);
+                    setEditFieldErrors((prev) => clearFieldError(prev, "link"));
+                  }}
+                  aria-invalid={Boolean(editFieldErrors.link)}
+                  aria-describedby={editFieldErrors.link ? "edit-link-error" : undefined}
+                  className={fieldControlClass(Boolean(editFieldErrors.link), "h-10")}
                 />
+                <FormFieldError id="edit-link-error" message={editFieldErrors.link} />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit-content" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                  Contenu de l&apos;article
-                </Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="edit-content" className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
+                    Contenu de l&apos;article <span className="text-red-500">*</span>
+                  </Label>
+                  <FormCharCounter value={editContent} min={10} />
+                </div>
                 <Textarea
                   id="edit-content"
                   required
                   rows={6}
                   value={editContent}
-                  onChange={(e) => setEditContent(e.target.value)}
-                  className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white resize-y"
+                  onChange={(e) => {
+                    setEditContent(e.target.value);
+                    setEditFieldErrors((prev) => clearFieldError(prev, "content"));
+                  }}
+                  aria-invalid={Boolean(editFieldErrors.content)}
+                  aria-describedby={editFieldErrors.content ? "edit-content-error" : undefined}
+                  className={fieldControlClass(Boolean(editFieldErrors.content), "resize-y")}
                 />
+                <FormFieldError id="edit-content-error" message={editFieldErrors.content} />
               </div>
 
               <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">

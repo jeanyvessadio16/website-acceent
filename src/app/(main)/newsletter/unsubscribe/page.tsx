@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, AlertCircle, Mail, ArrowLeft, MailX } from "lucide-react";
 import { createPageMetadata } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
+import { unsubscribeNewsletterSchema } from "@/validation/newsletter";
 
 export const metadata = createPageMetadata({
   title: "Désinscription Newsletter",
@@ -16,9 +17,12 @@ export default async function NewsletterUnsubscribePage({
   searchParams: Promise<{ status?: string; token?: string }>;
 }) {
   const { status, token } = await searchParams;
-  const trimmedToken = token?.trim() || "";
+  const parsedToken = unsubscribeNewsletterSchema.safeParse({
+    token: token ?? "",
+  });
+  const validToken = parsedToken.success ? parsedToken.data.token : "";
   const isSuccess = status === "success";
-  const isConfirmStep = Boolean(trimmedToken) && !isSuccess && status !== "invalid";
+  const isConfirmStep = Boolean(validToken) && !isSuccess && status !== "invalid";
 
   return (
     <main className="min-h-[70vh] bg-slate-50/70 flex items-center justify-center px-4 py-16">
@@ -59,8 +63,13 @@ export default async function NewsletterUnsubscribePage({
         </div>
 
         {isConfirmStep ? (
-          <form method="POST" action="/api/newsletter/unsubscribe" className="space-y-3 pt-2">
-            <input type="hidden" name="token" value={trimmedToken} />
+          <form
+            method="POST"
+            action="/api/newsletter/unsubscribe"
+            noValidate
+            className="space-y-3 pt-2"
+          >
+            <input type="hidden" name="token" value={validToken} />
             <Button
               type="submit"
               className="w-full rounded-full bg-[#836182] hover:bg-[#6d4c6c] text-white cursor-pointer"

@@ -149,7 +149,7 @@ export async function GET(request: NextRequest) {
       where: { status: { in: ["PENDING", "REVIEWING"] } },
     }),
     prisma.programApplication.count(),
-    prisma.event.count({ where: { published: true, startDate: { gte: now } } }),
+    prisma.event.count({ where: { published: true, isPast: false, startDate: { gte: now } } }),
     prisma.resource.count({ where: { published: true } }),
     prisma.newsletterSubscriber.count({ where: { active: true } }),
     prisma.post.findMany({
@@ -170,7 +170,7 @@ export async function GET(request: NextRequest) {
       },
     }),
     prisma.event.findMany({
-      where: { published: true, startDate: { gte: now } },
+      where: { published: true, isPast: false, startDate: { gte: now } },
       take: 8,
       orderBy: { startDate: "asc" },
       include: { _count: { select: { registrations: true } } },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSession } from "@/lib/session";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 
@@ -17,15 +18,15 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // ── Protection serveur : seuls les utilisateurs avec une session valide accèdent à /admin ──
+  // ── Protection serveur stricte : seul le rôle ADMIN accède à /admin ───────
   const session = await getSession();
 
   if (!session) {
-    redirect("/auth/login");
+    redirect("/auth/login?callbackUrl=/admin");
   }
 
-  if (session.role !== "ADMIN" && session.role !== "AUTHOR") {
-    redirect("/dashboard");
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   return (

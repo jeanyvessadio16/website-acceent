@@ -42,6 +42,8 @@ export async function createResourceAction(data: CreateResourceInput) {
     revalidatePath("/dashboard");
     revalidatePath("/admin/ressources");
     revalidatePath("/admin");
+    revalidatePath("/auteur/ressources");
+    revalidatePath("/auteur");
 
     return {
       success: true,
@@ -96,6 +98,8 @@ export async function updateResourceAction(resourceId: string, data: UpdateResou
     revalidatePath("/dashboard");
     revalidatePath("/admin/ressources");
     revalidatePath("/admin");
+    revalidatePath("/auteur/ressources");
+    revalidatePath("/auteur");
 
     return {
       success: true,
@@ -133,6 +137,8 @@ export async function togglePublishResourceAction(resourceId: string) {
     revalidatePath("/dashboard");
     revalidatePath("/admin/ressources");
     revalidatePath("/admin");
+    revalidatePath("/auteur/ressources");
+    revalidatePath("/auteur");
 
     return {
       success: true,
@@ -166,6 +172,8 @@ export async function deleteResourceAction(resourceId: string) {
     revalidatePath("/dashboard");
     revalidatePath("/admin/ressources");
     revalidatePath("/admin");
+    revalidatePath("/auteur/ressources");
+    revalidatePath("/auteur");
 
     return { success: true, message: `La ressource "${existing.title}" a été supprimée.` };
   } catch (error) {

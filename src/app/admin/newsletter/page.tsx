@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NewsletterManager } from "@/components/admin/NewsletterManager";
 import prisma from "@/lib/prisma";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import { isEmailConfigured } from "@/services/emailService";
 
@@ -11,8 +12,11 @@ export const metadata: Metadata = {
 
 export default async function AdminNewsletterPage() {
   const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    redirect("/admin");
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/admin/newsletter");
+  }
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   const [subscribers, campaigns, recentPosts, optedInMembersCount] = await Promise.all([

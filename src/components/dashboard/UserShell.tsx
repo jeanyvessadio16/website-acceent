@@ -113,7 +113,7 @@ export function UserShell({ children, title, user, action }: UserShellProps) {
                 <DropdownMenuSeparator />
                 {displayRole === "AUTHOR" && (
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link href="/admin" className="flex items-center gap-2">
+                    <Link href="/auteur" className="flex items-center gap-2">
                       <LayoutGrid className="size-4 text-[#836182]" />
                       <span>Espace Rédacteur</span>
                     </Link>

@@ -179,21 +179,19 @@ export function UserSidebar({ user }: UserSidebarProps) {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {(displayRole === "ADMIN" || displayRole === "AUTHOR") && (
+              {displayRole === "AUTHOR" && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     asChild
                     className="group/item h-10 rounded-xl px-3 gap-3 transition-all duration-150 bg-[#836182]/10 text-[#6d4c6c] dark:bg-[#836182]/25 dark:text-[#f4e6ea] border border-[#836182]/25 hover:bg-[#836182]/20 font-semibold"
                   >
                     <Link
-                      href="/admin"
+                      href="/auteur"
                       onClick={closeMobile}
                       className="flex items-center gap-3 w-full"
                     >
                       <LayoutGrid className="size-4 shrink-0" />
-                      <span className="text-sm">
-                        {displayRole === "ADMIN" ? "Espace Admin" : "Espace Rédacteur"}
-                      </span>
+                      <span className="text-sm">Espace Rédacteur</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

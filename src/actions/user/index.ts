@@ -120,6 +120,8 @@ export async function updateProfileAction(data: UpdateProfileInput) {
     revalidatePath("/admin");
     revalidatePath("/admin/parametres");
     revalidatePath("/admin/utilisateurs");
+    revalidatePath("/auteur");
+    revalidatePath("/auteur/parametres");
     revalidatePath("/dashboard/profil");
 
     return ok("Vos informations ont été mises à jour avec succès !");

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArticleList } from "@/components/admin/ArticleList";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import { findAllPostsForAdmin } from "@/repositories/post.repository";
 
@@ -14,14 +15,16 @@ export default async function ArticlesPage({
   searchParams: Promise<{ new?: string; action?: string }>;
 }) {
   const session = await getSession();
-  if (!session || (session.role !== "ADMIN" && session.role !== "AUTHOR")) {
-    redirect("/auth/login");
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/admin/articles");
+  }
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
-  const isAuthorOnly = session.role === "AUTHOR";
   const [sp, formattedArticles] = await Promise.all([
     searchParams,
-    findAllPostsForAdmin(isAuthorOnly ? session?.userId : undefined),
+    findAllPostsForAdmin(),
   ]);
 
   const initialOpenCreate = sp.new === "true" || sp.action === "new";

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createPageMetadata } from "@/lib/seo";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import RegisterForm from "@/components/auth/RegisterForm";
 
@@ -19,11 +20,7 @@ export const metadata = createPageMetadata({
 export default async function RegisterPage() {
   const session = await getSession();
   if (session) {
-    redirect(
-      session.role === "ADMIN" || session.role === "AUTHOR"
-        ? "/admin"
-        : "/dashboard"
-    );
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   return <RegisterForm />;

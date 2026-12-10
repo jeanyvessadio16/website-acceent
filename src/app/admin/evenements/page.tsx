@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { EventAdminList } from "@/components/admin/EventAdminList";
 import prisma from "@/lib/prisma";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import type { ProgramPoleKey } from "@/lib/constants/platform";
 
@@ -23,15 +24,16 @@ export default async function AdminEvenementsPage({
   searchParams: Promise<{ new?: string; action?: string }>;
 }) {
   const [session, sp] = await Promise.all([getSession(), searchParams]);
-  if (!session || (session.role !== "ADMIN" && session.role !== "AUTHOR")) {
-    redirect("/auth/login");
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/admin/evenements");
+  }
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   const initialOpenCreate = sp.new === "true" || sp.action === "new";
-  const isAuthorOnly = session.role === "AUTHOR";
 
   const dbEvents = await prisma.event.findMany({
-    where: isAuthorOnly ? { createdById: session.userId } : undefined,
     orderBy: { startDate: "desc" },
     include: {
       registrations: {

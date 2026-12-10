@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { UserList } from "@/components/admin/UserList";
 import prisma from "@/lib/prisma";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
@@ -15,8 +16,11 @@ export default async function UtilisateursPage({
 }) {
   const [session, sp] = await Promise.all([getSession(), searchParams]);
 
-  if (!session || session.role !== "ADMIN") {
-    redirect("/admin");
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/admin/utilisateurs");
+  }
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   const initialOpenCreate = sp.new === "true" || sp.action === "new";

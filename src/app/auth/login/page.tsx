@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createPageMetadata } from "@/lib/seo";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import LoginForm from "@/components/auth/LoginForm";
 
@@ -15,11 +16,7 @@ export const metadata = createPageMetadata({
 export default async function LoginPage() {
   const session = await getSession();
   if (session) {
-    redirect(
-      session.role === "ADMIN" || session.role === "AUTHOR"
-        ? "/admin"
-        : "/dashboard"
-    );
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   return (

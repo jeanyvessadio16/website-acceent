@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ResourceAdminList } from "@/components/admin/ResourceAdminList";
 import prisma from "@/lib/prisma";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import type { ProgramPoleKey, ResourceTypeKey } from "@/lib/constants/platform";
 
@@ -15,15 +16,16 @@ export default async function AdminRessourcesPage({
   searchParams: Promise<{ new?: string; action?: string }>;
 }) {
   const [session, sp] = await Promise.all([getSession(), searchParams]);
-  if (!session || (session.role !== "ADMIN" && session.role !== "AUTHOR")) {
-    redirect("/auth/login");
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/admin/ressources");
+  }
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   const initialOpenCreate = sp.new === "true" || sp.action === "new";
-  const isAuthorOnly = session.role === "AUTHOR";
 
   const dbResources = await prisma.resource.findMany({
-    where: isAuthorOnly ? { createdById: session.userId } : undefined,
     orderBy: { createdAt: "desc" },
     include: {
       createdBy: { select: { firstname: true, lastname: true } },

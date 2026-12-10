@@ -84,23 +84,23 @@ const ADMIN_NAV: SidebarNavItem[] = [
 const AUTHOR_MAIN: SidebarNavItem[] = [
   {
     label: "Vue d'ensemble",
-    href: "/admin",
+    href: "/auteur",
     icon: LayoutDashboard,
     exact: true,
   },
   {
     label: "Articles",
-    href: "/admin/articles",
+    href: "/auteur/articles",
     icon: FileText,
   },
   {
     label: "Événements",
-    href: "/admin/evenements",
+    href: "/auteur/evenements",
     icon: CalendarDays,
   },
   {
     label: "Ressources",
-    href: "/admin/ressources",
+    href: "/auteur/ressources",
     icon: BookOpen,
   },
 ];
@@ -113,7 +113,7 @@ const AUTHOR_SECONDARY: SidebarNavItem[] = [
   },
   {
     label: "Paramètres",
-    href: "/admin/parametres",
+    href: "/auteur/parametres",
     icon: Settings,
   },
   {
@@ -279,7 +279,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       {/* En-tête Rédacteur */}
       <SidebarHeader className="px-4 py-4 shrink-0">
         <Link
-          href="/admin"
+          href="/auteur"
           onClick={closeMobile}
           className="block p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 hover:border-[#836182]/50 transition-all group space-y-2"
           title="Retour à l'accueil de l'espace"
@@ -403,7 +403,7 @@ export function AdminSidebar({ user }: AdminSidebarProps) {
       {/* Pied de page : Utilisateur connecté + Déconnexion */}
       <SidebarFooter className="px-3 py-3 border-t border-slate-200 dark:border-slate-800 shrink-0">
         <Link
-          href="/admin/parametres"
+          href="/auteur/parametres"
           onClick={closeMobile}
           className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 hover:border-[#836182]/50 transition-all group/profile"
           title="Gérer mon profil et mes paramètres"

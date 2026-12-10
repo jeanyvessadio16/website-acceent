@@ -25,6 +25,8 @@ function revalidatePostPaths() {
     revalidatePath("/actualites/[id]", "page");
     revalidatePath("/admin/articles");
     revalidatePath("/admin");
+    revalidatePath("/auteur/articles");
+    revalidatePath("/auteur");
     revalidatePath("/");
   } catch {
     // Hors contexte HTTP standard

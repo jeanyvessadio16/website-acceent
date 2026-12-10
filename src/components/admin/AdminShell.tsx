@@ -30,20 +30,26 @@ interface AdminShellProps {
 }
 
 function resolveAdminTitle(pathname: string, isAdmin: boolean): string {
-  if (pathname === "/admin") {
+  if (pathname === "/admin" || pathname === "/auteur") {
     return isAdmin ? "Console de Direction" : "Mon Espace Rédacteur";
   }
   if (pathname.startsWith("/admin/candidatures")) return "Candidatures Programmes";
   if (pathname.startsWith("/admin/utilisateurs")) return "Utilisateurs";
-  if (pathname.startsWith("/admin/articles")) {
+  if (pathname.startsWith("/admin/articles") || pathname.startsWith("/auteur/articles")) {
     return isAdmin ? "Articles & Actualités" : "Mes Articles";
   }
-  if (pathname.startsWith("/admin/evenements")) return "Événements & Ateliers";
-  if (pathname.startsWith("/admin/ressources")) return "Ressources Pédagogiques";
+  if (pathname.startsWith("/admin/evenements") || pathname.startsWith("/auteur/evenements")) {
+    return "Événements & Ateliers";
+  }
+  if (pathname.startsWith("/admin/ressources") || pathname.startsWith("/auteur/ressources")) {
+    return "Ressources Pédagogiques";
+  }
   if (pathname.startsWith("/admin/newsletter")) return "Newsletter & Diffusion";
   if (pathname.startsWith("/admin/partenaires")) return "Partenaires & Témoignages";
   if (pathname.startsWith("/admin/audit")) return "Journal d'audit & Sécurité";
-  if (pathname.startsWith("/admin/parametres")) return "Paramètres & Profil";
+  if (pathname.startsWith("/admin/parametres") || pathname.startsWith("/auteur/parametres")) {
+    return "Paramètres & Profil";
+  }
   return isAdmin ? "Console de Direction" : "Espace Rédacteur";
 }
 
@@ -55,9 +61,9 @@ export function AdminShell({ children, title, user, action }: AdminShellProps) {
   const resolvedTitle = title ?? resolveAdminTitle(pathname, isAdmin);
   const resolvedAction =
     action ??
-    (!isAdmin && pathname === "/admin" ? (
+    (!isAdmin && pathname === "/auteur" ? (
       <Link
-        href="/admin/articles?new=true"
+        href="/auteur/articles?new=true"
         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#836182] hover:bg-[#6f4f6e] text-white text-xs font-bold transition-colors shadow-xs"
       >
         <Plus className="size-3.5" />
@@ -159,7 +165,7 @@ export function AdminShell({ children, title, user, action }: AdminShellProps) {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link href="/admin/parametres" className="flex items-center gap-2">
+                    <Link href="/auteur/parametres" className="flex items-center gap-2">
                       <Settings className="size-4 text-slate-500" />
                       <span>Paramètres</span>
                     </Link>

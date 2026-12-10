@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ApplicationAdminList } from "@/components/admin/ApplicationAdminList";
 import prisma from "@/lib/prisma";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import type { ApplicationStatusKey, ProgramPoleKey } from "@/lib/constants/platform";
 
@@ -11,8 +12,11 @@ export const metadata: Metadata = {
 
 export default async function AdminCandidaturesPage() {
   const session = await getSession();
-  if (!session || session.role !== "ADMIN") {
-    redirect("/admin");
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/admin/candidatures");
+  }
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
   }
 
   const dbApps = await prisma.programApplication.findMany({

@@ -7,10 +7,10 @@ import {
   Shield,
   Database,
   Globe,
-  UserCheck,
   Users,
   ArrowUpRight,
 } from "lucide-react";
+import { getDefaultDashboardForRole } from "@/lib/core";
 import { getSession } from "@/lib/session";
 import prisma from "@/lib/prisma";
 import { getProgramsWithStatus } from "@/repositories/program.repository";
@@ -21,11 +21,12 @@ export const metadata: Metadata = {
 
 export default async function ParametresPage() {
   const session = await getSession();
-  if (!session || (session.role !== "ADMIN" && session.role !== "AUTHOR")) {
-    redirect("/auth/login");
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/admin/parametres");
   }
-
-  const isAdmin = session.role === "ADMIN";
+  if (session.role !== "ADMIN") {
+    redirect(getDefaultDashboardForRole(session.role));
+  }
 
   const [dbUser, programsWithStatus] = await Promise.all([
     prisma.user.findUnique({
@@ -42,14 +43,14 @@ export default async function ParametresPage() {
         sdh: true,
       },
     }),
-    isAdmin ? getProgramsWithStatus() : Promise.resolve(null),
+    getProgramsWithStatus(),
   ]);
 
   const initialProfile = dbUser || {
-    firstname: session.firstname || "Utilisateur",
+    firstname: session.firstname || "Administrateur",
     lastname: session.lastname || "",
     email: session.email || "",
-    role: session.role || "USER",
+    role: session.role || "ADMIN",
     age: 25,
     sexe: "HOMME" as const,
     milieuResidence: "URBAIN" as const,
@@ -58,36 +59,25 @@ export default async function ParametresPage() {
   };
 
   const shortcuts = [
-    ...(isAdmin
-      ? [
-          {
-            href: "/admin/audit",
-            icon: Shield,
-            label: "Sécurité & Journal d'audit",
-            desc: "Sessions, exports et traçabilité complète",
-          },
-          {
-            href: "/admin/utilisateurs",
-            icon: Users,
-            label: "Utilisateurs & Rôles",
-            desc: "Gérer les comptes, accès et rôles",
-          },
-          {
-            href: "/api/health",
-            icon: Database,
-            label: "Santé Base de données",
-            desc: "Vérifier le statut PostgreSQL / Supabase",
-            external: true,
-          },
-        ]
-      : [
-          {
-            href: "/dashboard",
-            icon: UserCheck,
-            label: "Mon espace membre",
-            desc: "Mes candidatures, billets PDF et newsletter",
-          },
-        ]),
+    {
+      href: "/admin/audit",
+      icon: Shield,
+      label: "Sécurité & Journal d'audit",
+      desc: "Sessions, exports et traçabilité complète",
+    },
+    {
+      href: "/admin/utilisateurs",
+      icon: Users,
+      label: "Utilisateurs & Rôles",
+      desc: "Gérer les comptes, accès et rôles",
+    },
+    {
+      href: "/api/health",
+      icon: Database,
+      label: "Santé Base de données",
+      desc: "Vérifier le statut PostgreSQL / Supabase",
+      external: true,
+    },
     {
       href: "/",
       icon: Globe,
@@ -99,9 +89,7 @@ export default async function ParametresPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      {isAdmin && programsWithStatus && (
-        <ProgramSettingsManager initialPrograms={programsWithStatus} />
-      )}
+      <ProgramSettingsManager initialPrograms={programsWithStatus} />
 
       <ProfileForm initialUser={initialProfile} />
 

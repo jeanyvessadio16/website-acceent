@@ -4,10 +4,13 @@ import { buildCspHeader, generateCspNonce } from "@/lib/core/csp";
 
 // ─── Routes protégées et publiques ───────────────────────────────────────────
 
-/** Préfixe de l'espace administration (ADMIN & AUTHOR) */
+/** Préfixe de l'espace administration (ADMIN uniquement) */
 const ADMIN_PREFIX = "/admin";
 
-/** Préfixe de l'espace membre indépendant (USER) */
+/** Préfixe de l'espace éditorial indépendant (AUTHOR) */
+const AUTHOR_PREFIX = "/auteur";
+
+/** Préfixe de l'espace membre indépendant (USER & AUTHOR) */
 const USER_PREFIX = "/dashboard";
 
 /** Routes publiques qui ne nécessitent aucune vérification d'auth */
@@ -111,8 +114,12 @@ export async function proxy(request: NextRequest) {
     const { data } = await supabase.auth.getClaims();
     const isAuthenticated = Boolean(data?.claims?.sub);
 
-    // ── Protection préliminaire /admin et /dashboard ────────────────────────
-    if (pathname.startsWith(ADMIN_PREFIX) || pathname.startsWith(USER_PREFIX)) {
+    // ── Protection préliminaire /admin, /auteur et /dashboard ─────────────────
+    if (
+      pathname.startsWith(ADMIN_PREFIX) ||
+      pathname.startsWith(AUTHOR_PREFIX) ||
+      pathname.startsWith(USER_PREFIX)
+    ) {
       if (!isAuthenticated) {
         const loginUrl = new URL("/auth/login", request.url);
         loginUrl.searchParams.set("callbackUrl", pathname);
@@ -124,7 +131,11 @@ export async function proxy(request: NextRequest) {
   } catch (error) {
     console.error("[Proxy Auth Error]", error);
     // Sécurité Fail-Closed sur les routes protégées
-    if (pathname.startsWith(ADMIN_PREFIX) || pathname.startsWith(USER_PREFIX)) {
+    if (
+      pathname.startsWith(ADMIN_PREFIX) ||
+      pathname.startsWith(AUTHOR_PREFIX) ||
+      pathname.startsWith(USER_PREFIX)
+    ) {
       const loginUrl = new URL("/auth/login", request.url);
       loginUrl.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(loginUrl);

@@ -15,6 +15,11 @@ export {
   type GuardResult,
 } from "./auth-guard";
 export {
+  getDefaultDashboardForRole,
+  canRoleAccessPath,
+  resolveSafePostLoginRedirect,
+} from "./auth-routing";
+export {
   checkRateLimit,
   checkDistributedRateLimit,
   resetRateLimiter,

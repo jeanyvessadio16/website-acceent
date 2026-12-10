@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { loginSchema, type LoginInput } from "@/validation/auth";
 import prisma from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { checkDistributedRateLimit, getClientIp, logger, recordAuditLog } from "@/lib/core";
+import { checkDistributedRateLimit, getClientIp, logger, recordAuditLog, resolveSafePostLoginRedirect } from "@/lib/core";
 
 export interface LoginActionResult {
   success: boolean;
@@ -166,11 +166,6 @@ export async function loginAction(
     };
   }
 
-  const defaultTarget =
-    userRole === "ADMIN" || userRole === "AUTHOR" ? "/admin" : "/dashboard";
-  const safeRedirect =
-    callbackUrl && callbackUrl.startsWith("/") && !/^\/[\\/]/.test(callbackUrl)
-      ? callbackUrl
-      : defaultTarget;
+  const safeRedirect = resolveSafePostLoginRedirect(userRole, callbackUrl);
   redirect(safeRedirect);
 }

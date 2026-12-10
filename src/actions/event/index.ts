@@ -79,6 +79,8 @@ export async function createEventAction(data: CreateEventInput) {
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
     revalidatePath("/admin");
+    revalidatePath("/auteur/evenements");
+    revalidatePath("/auteur");
 
     return {
       success: true,
@@ -140,6 +142,8 @@ export async function updateEventAction(eventId: string, data: UpdateEventInput)
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
     revalidatePath("/admin");
+    revalidatePath("/auteur/evenements");
+    revalidatePath("/auteur");
 
     return {
       success: true,
@@ -179,6 +183,8 @@ export async function togglePublishEventAction(eventId: string) {
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
     revalidatePath("/admin");
+    revalidatePath("/auteur/evenements");
+    revalidatePath("/auteur");
 
     return {
       success: true,
@@ -222,6 +228,8 @@ export async function deleteEventAction(eventId: string) {
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
     revalidatePath("/admin");
+    revalidatePath("/auteur/evenements");
+    revalidatePath("/auteur");
 
     return { success: true, message: `L'événement "${ev.title}" a été supprimé.` };
   } catch (error) {
@@ -331,6 +339,8 @@ export async function registerForEventAction(eventId: string, phone?: string) {
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
+    revalidatePath("/auteur/evenements");
+    revalidatePath("/auteur");
 
     return {
       success: true,
@@ -370,6 +380,8 @@ export async function unregisterFromEventAction(eventId: string) {
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
+    revalidatePath("/auteur/evenements");
+    revalidatePath("/auteur");
 
     return { success: true, message: "Votre inscription a bien été annulée." };
   } catch (error) {
@@ -401,6 +413,8 @@ export async function toggleAttendanceAction(registrationId: string) {
     });
 
     revalidatePath("/admin/evenements");
+    revalidatePath("/auteur/evenements");
+    revalidatePath("/auteur");
     return { success: true, attended: updated.attended };
   } catch (error) {
     console.error("[toggleAttendanceAction] Erreur:", error);

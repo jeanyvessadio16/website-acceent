@@ -78,7 +78,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
               asChild
               className="bg-[#836182] hover:bg-[#6f4f6e] text-white font-semibold rounded-xl h-10 px-4"
             >
-              <Link href="/admin/articles?new=true">
+              <Link href="/auteur/articles?new=true">
                 <Plus className="size-4 mr-1.5" />
                 Nouvel article
               </Link>
@@ -88,7 +88,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
               variant="outline"
               className="border-slate-200 dark:border-slate-700 rounded-xl h-10 px-3.5 font-semibold"
             >
-              <Link href="/admin/evenements?new=true">
+              <Link href="/auteur/evenements?new=true">
                 <CalendarDays className="size-4 mr-1.5 text-cyan-600 dark:text-cyan-400" />
                 Atelier
               </Link>
@@ -205,7 +205,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
                     Vous n&apos;avez encore rédigé aucun article.
                   </p>
                   <Button asChild size="sm" className="bg-[#836182] text-white">
-                    <Link href="/admin/articles?new=true">Rédiger mon premier article</Link>
+                    <Link href="/auteur/articles?new=true">Rédiger mon premier article</Link>
                   </Button>
                 </div>
               ) : (
@@ -255,7 +255,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
                           {article.status === "published" ? "Publié" : "Brouillon"}
                         </span>
                         <Link
-                          href="/admin/articles"
+                          href="/auteur/articles"
                           className="size-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                         >
                           <PencilLine className="size-3.5" />
@@ -277,7 +277,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
             </div>
             <div className="px-5 py-3 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex justify-end text-xs">
               <Link
-                href="/admin/articles"
+                href="/auteur/articles"
                 className="font-bold text-[#836182] dark:text-[#d8b4d7] hover:underline inline-flex items-center gap-1"
               >
                 Gérer mes articles <ArrowUpRight className="size-3.5" />
@@ -294,7 +294,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
                     Vous n&apos;avez créé aucun événement.
                   </p>
                   <Button asChild size="sm" className="bg-[#836182] text-white">
-                    <Link href="/admin/evenements?new=true">Créer un événement</Link>
+                    <Link href="/auteur/evenements?new=true">Créer un événement</Link>
                   </Button>
                 </div>
               ) : (
@@ -336,7 +336,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
             </div>
             <div className="px-5 py-3 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex justify-end text-xs">
               <Link
-                href="/admin/evenements"
+                href="/auteur/evenements"
                 className="font-bold text-[#836182] dark:text-[#d8b4d7] hover:underline inline-flex items-center gap-1"
               >
                 Gérer mes événements <ArrowUpRight className="size-3.5" />
@@ -353,7 +353,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
                     Vous n&apos;avez publié aucune ressource pédagogique.
                   </p>
                   <Button asChild size="sm" className="bg-[#836182] text-white">
-                    <Link href="/admin/ressources?new=true">Partager une ressource</Link>
+                    <Link href="/auteur/ressources?new=true">Partager une ressource</Link>
                   </Button>
                 </div>
               ) : (
@@ -397,7 +397,7 @@ export function AuthorDashboardClient({ authorName, data }: AuthorDashboardClien
             </div>
             <div className="px-5 py-3 bg-slate-50 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex justify-end text-xs">
               <Link
-                href="/admin/ressources"
+                href="/auteur/ressources"
                 className="font-bold text-[#836182] dark:text-[#d8b4d7] hover:underline inline-flex items-center gap-1"
               >
                 Gérer mes ressources <ArrowUpRight className="size-3.5" />

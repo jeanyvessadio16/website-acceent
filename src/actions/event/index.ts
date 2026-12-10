@@ -74,7 +74,7 @@ export async function createEventAction(data: CreateEventInput) {
       },
     });
 
-    revalidatePath("/evenements");
+    revalidatePath("/evenements", "layout");
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
@@ -135,7 +135,7 @@ export async function updateEventAction(eventId: string, data: UpdateEventInput)
       data: payload,
     });
 
-    revalidatePath("/evenements");
+    revalidatePath("/evenements", "layout");
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
@@ -174,7 +174,7 @@ export async function togglePublishEventAction(eventId: string) {
       data: { published: !ev.published },
     });
 
-    revalidatePath("/evenements");
+    revalidatePath("/evenements", "layout");
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
@@ -217,7 +217,7 @@ export async function deleteEventAction(eventId: string) {
       metadata: { title: ev.title },
     });
 
-    revalidatePath("/evenements");
+    revalidatePath("/evenements", "layout");
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
@@ -327,7 +327,7 @@ export async function registerForEventAction(eventId: string, phone?: string) {
       // Ne pas annuler l'inscription si l'envoi d'e-mail échoue
     }
 
-    revalidatePath("/evenements");
+    revalidatePath("/evenements", "layout");
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");
@@ -366,7 +366,7 @@ export async function unregisterFromEventAction(eventId: string) {
       return { success: false, message: "Aucune inscription trouvée." };
     }
 
-    revalidatePath("/evenements");
+    revalidatePath("/evenements", "layout");
     revalidatePath("/dashboard/evenements");
     revalidatePath("/dashboard");
     revalidatePath("/admin/evenements");

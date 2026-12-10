@@ -27,3 +27,25 @@ export function isEventPast(
 
   return startMs < nowMs - SAME_DAY_EVENT_GRACE_MS;
 }
+
+/**
+ * Construit le chemin public canonique de la page détail d'un événement.
+ */
+export function getEventDetailPath(event: { id: string; slug?: string | null }): string {
+  const segment = event.slug?.trim() || event.id;
+  return `/evenements/${segment}`;
+}
+
+/**
+ * N'expose l'URL de visioconférence qu'aux participants inscrits.
+ */
+export function getVisibleMeetingUrl(
+  event: { isOnline: boolean; meetingUrl?: string | null },
+  isRegistered: boolean
+): string | null {
+  if (!isRegistered || !event.isOnline) {
+    return null;
+  }
+  const clean = event.meetingUrl?.trim();
+  return clean || null;
+}

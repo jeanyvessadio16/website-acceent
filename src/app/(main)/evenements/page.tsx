@@ -6,6 +6,7 @@ import { FadeIn } from "@/components/shared/Animations";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { CalendarDays } from "lucide-react";
 import type { ProgramPoleKey } from "@/lib/constants/platform";
+import { getVisibleMeetingUrl } from "@/lib/core/events";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,47 +38,52 @@ export default async function EvenementsPublicPage() {
           ? {
               registrations: {
                 where: { userId: session.userId },
-                select: { ticketCode: true },
+                select: { id: true, ticketCode: true },
               },
             }
           : {}),
       },
     });
 
-    items = dbEvents.map((ev) => ({
-      id: ev.id,
-      title: ev.title,
-      slug: ev.slug,
-      description: ev.description,
-      pole: (ev.pole as ProgramPoleKey) || null,
-      location: ev.location,
-      isOnline: ev.isOnline,
-      meetingUrl: ev.meetingUrl,
-      imageUrl: ev.imageUrl,
-      startDateIso: ev.startDate.toISOString(),
-      startDateFormatted: ev.startDate.toLocaleDateString("fr-FR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      endDateFormatted: ev.endDate
-        ? ev.endDate.toLocaleDateString("fr-FR", {
-            day: "numeric",
-            month: "short",
-            hour: "2-digit",
-            minute: "2-digit",
-          })
-        : null,
-      capacity: ev.capacity,
-      isPast: ev.isPast,
-      registrationCount: ev._count.registrations,
-      myTicketCode:
+    items = dbEvents.map((ev) => {
+      const myReg =
         "registrations" in ev && Array.isArray(ev.registrations) && ev.registrations[0]
-          ? ev.registrations[0].ticketCode
+          ? (ev.registrations[0] as { id: string; ticketCode: string })
+          : null;
+
+      return {
+        id: ev.id,
+        title: ev.title,
+        slug: ev.slug,
+        description: ev.description,
+        pole: (ev.pole as ProgramPoleKey) || null,
+        location: ev.location,
+        isOnline: ev.isOnline,
+        meetingUrl: getVisibleMeetingUrl(ev, Boolean(myReg)),
+        imageUrl: ev.imageUrl,
+        startDateIso: ev.startDate.toISOString(),
+        startDateFormatted: ev.startDate.toLocaleDateString("fr-FR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        endDateFormatted: ev.endDate
+          ? ev.endDate.toLocaleDateString("fr-FR", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
           : null,
-    }));
+        capacity: ev.capacity,
+        isPast: ev.isPast,
+        registrationCount: ev._count.registrations,
+        myTicketCode: myReg ? myReg.ticketCode : null,
+        myRegistrationId: myReg ? myReg.id : null,
+      };
+    });
   } catch (error) {
     console.error("Erreur de chargement des événements:", error);
   }

@@ -14,9 +14,10 @@ import {
   AlertCircle,
   ExternalLink,
   XCircle,
+  ArrowRight,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
-import { isEventPast } from "@/lib/core/events";
+import { getEventDetailPath, isEventPast } from "@/lib/core/events";
 import {
   registerForEventAction,
   unregisterFromEventAction,
@@ -205,19 +206,23 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
             const defaultImg =
               "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80";
             const imgSrc = ev.imageUrl || defaultImg;
+            const detailPath = getEventDetailPath(ev);
 
             return (
               <article
                 key={ev.id}
-                className="flex flex-col bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden"
+                className="group flex flex-col bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden"
               >
-                <div className="relative h-48 w-full bg-slate-900 overflow-hidden">
+                <Link
+                  href={detailPath}
+                  className="relative block h-48 w-full bg-slate-900 overflow-hidden"
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imgSrc}
                     alt={ev.title}
                     loading="lazy"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
                   <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -242,12 +247,17 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                     <Calendar className="size-3 text-pink-300" />
                     {ev.startDateFormatted}
                   </div>
-                </div>
+                </Link>
 
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2.5">
                     <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                      {ev.title}
+                      <Link
+                        href={detailPath}
+                        className="hover:text-[#836182] transition-colors"
+                      >
+                        {ev.title}
+                      </Link>
                     </h3>
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
@@ -266,6 +276,14 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-3">
                       {ev.description}
                     </p>
+
+                    <Link
+                      href={detailPath}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#836182] hover:text-[#6d4c6c] pt-1 transition-colors"
+                    >
+                      <span>Lire en détail</span>
+                      <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
                   </div>
 
                   <div className="pt-4 border-t border-slate-100 space-y-2.5">

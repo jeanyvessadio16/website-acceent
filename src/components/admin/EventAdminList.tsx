@@ -18,9 +18,10 @@ import {
   GlobeOff,
   FileSpreadsheet,
   FileText,
+  ExternalLink,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
-import { isEventPast } from "@/lib/core/events";
+import { getEventDetailPath, isEventPast } from "@/lib/core/events";
 import {
   createEventAction,
   updateEventAction,
@@ -390,6 +391,18 @@ export function EventAdminList({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {ev.published && (
+                    <a
+                      href={getEventDetailPath(ev)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Voir la page publique"
+                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-[#836182] dark:text-[#d8b4d7] hover:bg-[#836182]/10"
+                    >
+                      <ExternalLink className="size-3.5" />
+                      <span className="hidden xl:inline">Voir</span>
+                    </a>
+                  )}
                   {manageable ? (
                     <>
                       <Button

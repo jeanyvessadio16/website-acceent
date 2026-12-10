@@ -420,3 +420,79 @@ export function ProgrammeJsonLd({
 
   return <JsonLd data={data} />;
 }
+
+/** JSON-LD pour un événement publié ACCEENT */
+export function EventJsonLd({
+  name,
+  description,
+  url,
+  imageUrl,
+  startDate,
+  endDate,
+  location,
+  isOnline,
+  isPast,
+}: {
+  name: string;
+  description: string;
+  url: string;
+  imageUrl?: string | null;
+  startDate: string;
+  endDate?: string | null;
+  location: string;
+  isOnline: boolean;
+  isPast?: boolean;
+}) {
+  const canonicalUrl = url.startsWith("http") ? url : `${SITE_URL}${url}`;
+  const imageUrlFull = imageUrl
+    ? imageUrl.startsWith("http")
+      ? imageUrl
+      : `${SITE_URL}${imageUrl}`
+    : `${SITE_URL}${OG_IMAGE_PATH}`;
+
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "@id": canonicalUrl,
+    name,
+    description,
+    url: canonicalUrl,
+    image: [imageUrlFull],
+    startDate,
+    ...(endDate ? { endDate } : {}),
+    inLanguage: "fr-SN",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: isOnline
+      ? "https://schema.org/OnlineEventAttendanceMode"
+      : "https://schema.org/OfflineEventAttendanceMode",
+    location: isOnline
+      ? {
+          "@type": "VirtualLocation",
+          url: canonicalUrl,
+          name: location || "Session en ligne ACCEENT",
+        }
+      : {
+          "@type": "Place",
+          name: location,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Ziguinchor",
+            addressCountry: "SN",
+          },
+        },
+    organizer: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "XOF",
+      availability: isPast
+        ? "https://schema.org/SoldOut"
+        : "https://schema.org/InStock",
+      url: canonicalUrl,
+    },
+  };
+
+  return <JsonLd data={data} />;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -14,9 +15,10 @@ import {
   ExternalLink,
   XCircle,
   Download,
+  ArrowRight,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
-import { isEventPast } from "@/lib/core/events";
+import { getEventDetailPath, isEventPast } from "@/lib/core/events";
 import {
   registerForEventAction,
   unregisterFromEventAction,
@@ -175,11 +177,23 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
                   </div>
 
                   <h3 className="text-slate-900 dark:text-white font-bold text-base">
-                    {ev.title}
+                    <Link
+                      href={getEventDetailPath(ev)}
+                      className="hover:text-[#836182] dark:hover:text-[#d8b4d7] transition-colors"
+                    >
+                      {ev.title}
+                    </Link>
                   </h3>
                   <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed line-clamp-3">
                     {ev.description}
                   </p>
+                  <Link
+                    href={getEventDetailPath(ev)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#836182] dark:text-[#d8b4d7] hover:underline"
+                  >
+                    <span>Lire en détail</span>
+                    <ArrowRight className="size-3" />
+                  </Link>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
                     <span className="flex items-center gap-1">

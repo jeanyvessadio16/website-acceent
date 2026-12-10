@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { isEventPast, SAME_DAY_EVENT_GRACE_MS } from "@/lib/core/events";
+import {
+  getEventDetailPath,
+  getVisibleMeetingUrl,
+  isEventPast,
+  SAME_DAY_EVENT_GRACE_MS,
+} from "@/lib/core/events";
 import { createEventSchema, updateEventSchema } from "@/validation/event";
 
 describe("Event Past/Upcoming Status", () => {
@@ -47,5 +52,38 @@ describe("Event Past/Upcoming Status", () => {
 
     const partialUpdate = updateEventSchema.parse({ isPast: true });
     assert.equal(partialUpdate.isPast, true);
+  });
+
+  it("génère le chemin canonique /evenements/[slug|id] et protège meetingUrl aux seuls inscrits", () => {
+    assert.equal(
+      getEventDetailPath({ id: "ev-123", slug: "forum-entrepreneur-2026" }),
+      "/evenements/forum-entrepreneur-2026"
+    );
+    assert.equal(
+      getEventDetailPath({ id: "ev-123", slug: "  " }),
+      "/evenements/ev-123"
+    );
+
+    assert.equal(
+      getVisibleMeetingUrl(
+        { isOnline: true, meetingUrl: "https://meet.google.com/abc-defg-hij" },
+        false
+      ),
+      null
+    );
+    assert.equal(
+      getVisibleMeetingUrl(
+        { isOnline: true, meetingUrl: "https://meet.google.com/abc-defg-hij" },
+        true
+      ),
+      "https://meet.google.com/abc-defg-hij"
+    );
+    assert.equal(
+      getVisibleMeetingUrl(
+        { isOnline: false, meetingUrl: "https://meet.google.com/abc-defg-hij" },
+        true
+      ),
+      null
+    );
   });
 });

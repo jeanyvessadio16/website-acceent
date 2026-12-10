@@ -33,6 +33,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { partnerSchema, testimonialSchema } from "@/validation/showcase";
 import {
   applyServerActionErrors,
@@ -101,6 +102,10 @@ export function ShowcaseManager({ partners, testimonials }: ShowcaseManagerProps
 
   const [loading, setLoading] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [deletingPartner, setDeletingPartner] = useState<AdminPartnerItem | null>(null);
+  const [deletingTest, setDeletingTest] = useState<AdminTestimonialItem | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [partnerFieldErrors, setPartnerFieldErrors] = useState<FieldErrors>({});
   const [testFieldErrors, setTestFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -256,6 +261,36 @@ export function ShowcaseManager({ partners, testimonials }: ShowcaseManagerProps
     }
   };
 
+  const handleConfirmDeletePartner = async () => {
+    if (!deletingPartner) return;
+    setDeleteLoading(true);
+    setDeleteError(null);
+    const res = await deletePartnerAction(deletingPartner.id);
+    setDeleteLoading(false);
+    if (res.success) {
+      setDeletingPartner(null);
+      setSuccessMsg(res.message);
+      setTimeout(() => setSuccessMsg(null), 4000);
+    } else {
+      setDeleteError(res.message);
+    }
+  };
+
+  const handleConfirmDeleteTestimonial = async () => {
+    if (!deletingTest) return;
+    setDeleteLoading(true);
+    setDeleteError(null);
+    const res = await deleteTestimonialAction(deletingTest.id);
+    setDeleteLoading(false);
+    if (res.success) {
+      setDeletingTest(null);
+      setSuccessMsg(res.message);
+      setTimeout(() => setSuccessMsg(null), 4000);
+    } else {
+      setDeleteError(res.message);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-6xl">
       {successMsg && (
@@ -383,7 +418,12 @@ export function ShowcaseManager({ partners, testimonials }: ShowcaseManagerProps
                     </button>
                     <button
                       type="button"
-                      onClick={() => deletePartnerAction(p.id)}
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeletingPartner(p);
+                      }}
+                      title="Supprimer le partenaire"
+                      aria-label={`Supprimer le partenaire ${p.name}`}
                       className="size-7 rounded-lg flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-500/10 text-slate-500 hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="size-3.5" />
@@ -464,7 +504,12 @@ export function ShowcaseManager({ partners, testimonials }: ShowcaseManagerProps
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteTestimonialAction(t.id)}
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeletingTest(t);
+                      }}
+                      title="Supprimer le témoignage"
+                      aria-label={`Supprimer le témoignage de ${t.authorName}`}
                       className="size-7 rounded-lg flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-500/10 text-slate-500 hover:text-red-600 cursor-pointer"
                     >
                       <Trash2 className="size-3.5" />
@@ -819,6 +864,46 @@ export function ShowcaseManager({ partners, testimonials }: ShowcaseManagerProps
           </div>
         </div>
       )}
+
+      <ConfirmDeleteDialog
+        open={Boolean(deletingPartner)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingPartner(null);
+        }}
+        title="Supprimer le partenaire"
+        subtitle="Le logo et la fiche du partenaire seront retirés du site public."
+        description={
+          deletingPartner && (
+            <>
+              Voulez-vous vraiment supprimer le partenaire{" "}
+              <strong className="text-slate-900 dark:text-white">{deletingPartner.name}</strong> ?
+            </>
+          )
+        }
+        loading={deleteLoading}
+        error={deleteError}
+        onConfirm={handleConfirmDeletePartner}
+      />
+
+      <ConfirmDeleteDialog
+        open={Boolean(deletingTest)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingTest(null);
+        }}
+        title="Supprimer le témoignage"
+        subtitle="Ce témoignage ne sera plus visible sur le site."
+        description={
+          deletingTest && (
+            <>
+              Voulez-vous vraiment supprimer le témoignage de{" "}
+              <strong className="text-slate-900 dark:text-white">{deletingTest.authorName}</strong> ?
+            </>
+          )
+        }
+        loading={deleteLoading}
+        error={deleteError}
+        onConfirm={handleConfirmDeleteTestimonial}
+      />
     </div>
   );
 }

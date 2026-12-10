@@ -12,7 +12,6 @@ import {
   X,
   Loader2,
   Save,
-  AlertCircle,
   UserPlus,
   Lock,
   FileSpreadsheet,
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import { updateUserAction, deleteUserAction, createUserAction } from "@/actions/user";
 import { adminCreateUserSchema, adminUpdateUserSchema } from "@/validation/user";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import {
   applyServerActionErrors,
   clearFieldError,
@@ -456,55 +456,29 @@ export function UserList({
         </Pagination>
       )}
 
-      {/* Modal Suppression */}
-      {deletingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h3 className="text-red-600 dark:text-red-400 font-bold text-base flex items-center gap-2">
-                <Trash2 className="size-4" />
-                Confirmer la suppression
-              </h3>
-              <button
-                type="button"
-                onClick={() => setDeletingUser(null)}
-                className="text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-lg p-1 cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            {errorMsg && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs flex items-center gap-2">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <p className="text-slate-700 dark:text-slate-300 text-sm">
+      <ConfirmDeleteDialog
+        open={Boolean(deletingUser)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingUser(null);
+        }}
+        title="Supprimer l'utilisateur"
+        subtitle="Le compte sera définitivement supprimé de la base de données et de l'authentification."
+        confirmLabel="Supprimer définitivement"
+        description={
+          deletingUser && (
+            <>
               Voulez-vous vraiment supprimer l&apos;utilisateur{" "}
               <strong className="text-slate-900 dark:text-white">
                 {deletingUser.firstname} {deletingUser.lastname}
               </strong>{" "}
               ({deletingUser.email}) ?
-            </p>
-
-            <div className="pt-3 flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
-              <Button type="button" variant="outline" onClick={() => setDeletingUser(null)}>
-                Annuler
-              </Button>
-              <Button
-                type="button"
-                disabled={loading}
-                onClick={handleConfirmDelete}
-                className="bg-red-600 hover:bg-red-700 text-white"
-              >
-                {loading ? "Suppression…" : "Supprimer définitivement"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          )
+        }
+        loading={loading}
+        error={errorMsg}
+        onConfirm={handleConfirmDelete}
+      />
 
       {/* Modal Création */}
       {isCreateOpen && (

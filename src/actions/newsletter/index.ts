@@ -7,7 +7,7 @@ import {
   sendNewsletterCampaignEmails,
   type CampaignRecipient,
 } from "@/services/emailService";
-import { checkDistributedRateLimit, getClientIp, handleActionError, recordAuditLog } from "@/lib/core";
+import { checkDistributedRateLimit, fromZodError, getClientIp, handleActionError, recordAuditLog } from "@/lib/core";
 import {
   subscribeNewsletterSchema,
   sendCampaignSchema,
@@ -31,10 +31,7 @@ export async function subscribeNewsletterAction(data: SubscribeNewsletterInput) 
 
   const parsed = subscribeNewsletterSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Adresse e-mail invalide.",
-    };
+    return fromZodError(parsed.error, "Adresse e-mail invalide.");
   }
 
   try {
@@ -76,10 +73,7 @@ export async function updateMemberNewsletterPrefAction(optIn: boolean) {
 
   const parsed = updateNewsletterPrefSchema.safeParse({ optIn });
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Préférence d'abonnement invalide.",
-    };
+    return fromZodError(parsed.error, "Préférence d'abonnement invalide.");
   }
 
   try {
@@ -159,10 +153,7 @@ export async function sendNewsletterCampaignAction(data: SendCampaignInput) {
 
   const parsed = sendCampaignSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   try {

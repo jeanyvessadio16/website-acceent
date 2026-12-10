@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { sendCampaignSchema } from "@/validation/newsletter";
 import {
   applyServerActionErrors,
@@ -87,6 +88,9 @@ export function NewsletterManager({
   const [includeMembers, setIncludeMembers] = useState(true);
 
   const [loading, setLoading] = useState(false);
+  const [deletingSub, setDeletingSub] = useState<SubscriberItem | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -170,10 +174,18 @@ export function NewsletterManager({
     else setErrorMsg(res.message);
   };
 
-  const handleDeleteSub = async (id: string) => {
-    const res = await deleteSubscriberAction(id);
-    if (res.success) setSuccessMsg(res.message);
-    else setErrorMsg(res.message);
+  const handleDeleteSub = async () => {
+    if (!deletingSub) return;
+    setDeleteLoading(true);
+    setDeleteError(null);
+    const res = await deleteSubscriberAction(deletingSub.id);
+    setDeleteLoading(false);
+    if (res.success) {
+      setDeletingSub(null);
+      setSuccessMsg(res.message);
+    } else {
+      setDeleteError(res.message);
+    }
   };
 
   return (
@@ -400,7 +412,12 @@ export function NewsletterManager({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDeleteSub(sub.id)}
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeletingSub(sub);
+                      }}
+                      title="Supprimer l'abonné"
+                      aria-label={`Supprimer l'abonné ${sub.email}`}
                       className="size-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
                     >
                       <Trash2 className="size-3.5" />
@@ -453,6 +470,27 @@ export function NewsletterManager({
           )}
         </div>
       )}
+
+      <ConfirmDeleteDialog
+        open={Boolean(deletingSub)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingSub(null);
+        }}
+        title="Supprimer l'abonné newsletter"
+        subtitle="Cette adresse sera définitivement retirée de la liste de diffusion."
+        description={
+          deletingSub && (
+            <>
+              Voulez-vous vraiment supprimer{" "}
+              <strong className="text-slate-900 dark:text-white">{deletingSub.email}</strong>
+              {deletingSub.name ? ` (${deletingSub.name})` : ""} de la liste des abonnés ?
+            </>
+          )
+        }
+        loading={deleteLoading}
+        error={deleteError}
+        onConfirm={handleDeleteSub}
+      />
     </div>
   );
 }

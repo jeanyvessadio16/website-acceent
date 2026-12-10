@@ -34,6 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { createEventSchema, updateEventSchema } from "@/validation/event";
 import {
   applyServerActionErrors,
@@ -265,6 +266,7 @@ export function EventAdminList({
   const handleDelete = async () => {
     if (!deletingEvent) return;
     setLoading(true);
+    setErrorMsg(null);
     const res = await deleteEventAction(deletingEvent.id);
     setLoading(false);
     if (res.success) {
@@ -445,7 +447,10 @@ export function EventAdminList({
 
                       <button
                         type="button"
-                        onClick={() => setDeletingEvent(ev)}
+                        onClick={() => {
+                          setErrorMsg(null);
+                          setDeletingEvent(ev);
+                        }}
                         title="Supprimer"
                         className="size-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
                       >
@@ -888,31 +893,26 @@ export function EventAdminList({
         </div>
       )}
 
-      {/* Modale suppression */}
-      {deletingEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Supprimer l&apos;événement
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Voulez-vous supprimer <strong className="text-slate-900 dark:text-white">{deletingEvent.title}</strong> ainsi que ses inscriptions ?
-            </p>
-            <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setDeletingEvent(null)} className="text-xs">
-                Annuler
-              </Button>
-              <Button
-                onClick={handleDelete}
-                disabled={loading}
-                className="bg-red-600 hover:bg-red-700 text-white text-xs"
-              >
-                {loading ? "Suppression…" : "Supprimer"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteDialog
+        open={Boolean(deletingEvent)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingEvent(null);
+        }}
+        title="Supprimer l'événement"
+        subtitle="Toutes les inscriptions associées seront également supprimées."
+        description={
+          deletingEvent && (
+            <>
+              Voulez-vous vraiment supprimer{" "}
+              <strong className="text-slate-900 dark:text-white">{deletingEvent.title}</strong>{" "}
+              ainsi que ses inscriptions ?
+            </>
+          )
+        }
+        loading={loading}
+        error={errorMsg}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

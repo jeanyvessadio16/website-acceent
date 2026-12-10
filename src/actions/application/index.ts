@@ -9,7 +9,7 @@ import {
   type ApplicationStatusKey,
 } from "@/lib/constants/platform";
 import { sendApplicationStatusEmail } from "@/services/emailService";
-import { checkDistributedRateLimit, handleActionError, recordAuditLog } from "@/lib/core";
+import { checkDistributedRateLimit, fromZodError, handleActionError, recordAuditLog } from "@/lib/core";
 import {
   submitApplicationSchema,
   updateApplicationStatusSchema,
@@ -37,10 +37,7 @@ export async function submitApplicationAction(data: SubmitApplicationInput) {
 
   const parsed = submitApplicationSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Formulaire invalide.",
-    };
+    return fromZodError(parsed.error, "Formulaire invalide.");
   }
 
   const program = getProgramBySlug(parsed.data.programSlug);
@@ -172,10 +169,7 @@ export async function updateApplicationStatusAction(
 
   const parsed = updateApplicationStatusSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   try {

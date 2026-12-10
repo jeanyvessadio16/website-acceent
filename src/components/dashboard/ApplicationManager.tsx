@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { DocumentUploader } from "@/components/shared/DocumentUploader";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { submitApplicationSchema } from "@/validation/application";
 import {
   applyServerActionErrors,
@@ -95,7 +96,9 @@ export function ApplicationManager({
   const [motivation, setMotivation] = useState("");
   const [documentUrl, setDocumentUrl] = useState("");
 
-  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
+  const [withdrawingApp, setWithdrawingApp] = useState<MemberApplicationItem | null>(null);
+  const [withdrawLoading, setWithdrawLoading] = useState(false);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -161,17 +164,19 @@ export function ApplicationManager({
     }
   };
 
-  const handleWithdraw = async (id: string) => {
-    setWithdrawingId(id);
-    setErrorMsg(null);
-    const res = await withdrawApplicationAction(id);
-    setWithdrawingId(null);
+  const handleWithdraw = async () => {
+    if (!withdrawingApp) return;
+    setWithdrawLoading(true);
+    setWithdrawError(null);
+    const res = await withdrawApplicationAction(withdrawingApp.id);
+    setWithdrawLoading(false);
 
     if (res.success) {
+      setWithdrawingApp(null);
       setSuccessMsg(res.message);
       setTimeout(() => setSuccessMsg(null), 4000);
     } else {
-      setErrorMsg(res.message);
+      setWithdrawError(res.message);
     }
   };
 
@@ -325,15 +330,14 @@ export function ApplicationManager({
                   {app.status === "PENDING" && (
                     <button
                       type="button"
-                      disabled={withdrawingId === app.id}
-                      onClick={() => handleWithdraw(app.id)}
+                      disabled={withdrawLoading}
+                      onClick={() => {
+                        setWithdrawError(null);
+                        setWithdrawingApp(app);
+                      }}
                       className="inline-flex items-center gap-1.5 text-xs text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 dark:text-red-300 dark:bg-red-500/10 dark:border-red-500/20 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
                     >
-                      {withdrawingId === app.id ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="size-3.5" />
-                      )}
+                      <Trash2 className="size-3.5" />
                       <span>Retirer la candidature</span>
                     </button>
                   )}
@@ -524,6 +528,28 @@ export function ApplicationManager({
           </div>
         </div>
       )}
+
+      <ConfirmDeleteDialog
+        open={Boolean(withdrawingApp)}
+        onOpenChange={(open) => {
+          if (!open) setWithdrawingApp(null);
+        }}
+        title="Retirer la candidature"
+        subtitle="Votre dossier en attente sera définitivement supprimé."
+        confirmLabel="Retirer définitivement"
+        loadingLabel="Retrait…"
+        description={
+          withdrawingApp && (
+            <>
+              Voulez-vous vraiment retirer votre candidature au programme{" "}
+              <strong className="text-slate-900 dark:text-white">{withdrawingApp.programName}</strong> ?
+            </>
+          )
+        }
+        loading={withdrawLoading}
+        error={withdrawError}
+        onConfirm={handleWithdraw}
+      />
     </div>
   );
 }

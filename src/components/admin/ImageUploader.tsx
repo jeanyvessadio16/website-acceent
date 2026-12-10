@@ -158,6 +158,7 @@ export function ImageUploader({
           <div className="w-full flex flex-col sm:flex-row items-center gap-4">
             <div className="relative size-20 shrink-0 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-200 dark:bg-slate-900">
               {isSafeUrl(value) && (
+                /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={value}
                   alt="Aperçu"

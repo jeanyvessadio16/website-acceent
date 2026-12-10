@@ -253,11 +253,7 @@ export async function registerForEventAction(eventId: string, phone?: string) {
 
   const parsed = registerForEventSchema.safeParse({ eventId, phone });
   if (!parsed.success) {
-    return {
-      success: false,
-      message:
-        parsed.error.issues[0]?.message || "Données d'inscription invalides.",
-    };
+    return fromZodError(parsed.error, "Données d'inscription invalides.");
   }
   const validatedEventId = parsed.data.eventId;
   const sanitizedPhone = parsed.data.phone?.trim() || null;

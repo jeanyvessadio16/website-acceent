@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
+import { fromZodError } from "@/lib/core";
 import {
   createResourceSchema,
   updateResourceSchema,
@@ -18,10 +19,7 @@ export async function createResourceAction(data: CreateResourceInput) {
 
   const parsed = createResourceSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   const v = parsed.data;
@@ -64,10 +62,7 @@ export async function updateResourceAction(resourceId: string, data: UpdateResou
 
   const parsed = updateResourceSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   try {

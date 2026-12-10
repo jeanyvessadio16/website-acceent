@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { formatDateFr } from "@/lib/core";
+import { checkDistributedRateLimit, formatDateFr } from "@/lib/core";
 import { renderMemberTicketPdf } from "@/lib/export/pdf";
 
 export const runtime = "nodejs";
@@ -16,7 +17,21 @@ export async function GET(
     return NextResponse.json({ error: "Authentification requise" }, { status: 401 });
   }
 
+  const rate = await checkDistributedRateLimit(`ticket-pdf:${session.userId}`, {
+    limit: 30,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Trop de téléchargements récents. Veuillez réessayer dans quelques minutes." },
+      { status: 429 }
+    );
+  }
+
   const { registrationId } = await context.params;
+  if (!z.string().uuid().safeParse(registrationId).success) {
+    return NextResponse.json({ error: "Identifiant de billet invalide." }, { status: 400 });
+  }
 
   const reg = await prisma.eventRegistration.findUnique({
     where: { id: registrationId },

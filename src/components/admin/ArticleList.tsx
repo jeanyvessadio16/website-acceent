@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { POST_CATEGORIES, type PostCategoryKey } from "@/lib/constants/platform";
 import { createPostSchema, updatePostSchema } from "@/validation/post";
 import {
@@ -503,7 +504,10 @@ export function ArticleList({
 
                         <button
                           type="button"
-                          onClick={() => setDeletingArticle(a)}
+                          onClick={() => {
+                            setErrorMsg(null);
+                            setDeletingArticle(a);
+                          }}
                           title="Supprimer l'article"
                           className="size-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
                         >
@@ -955,60 +959,28 @@ export function ArticleList({
         </div>
       )}
 
-      {/* Modale Suppression */}
-      {deletingArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-xl bg-red-50 border border-red-200 dark:bg-red-500/15 dark:border-red-500/20 flex items-center justify-center text-red-600 dark:text-red-400 shrink-0">
-                <Trash2 className="size-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Supprimer l&apos;article
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Cette action est irréversible dans la base de données.
-                </p>
-              </div>
-            </div>
-
-            <p className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+      <ConfirmDeleteDialog
+        open={Boolean(deletingArticle)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingArticle(null);
+        }}
+        title="Supprimer l'article"
+        subtitle="Cette action est irréversible dans la base de données."
+        description={
+          deletingArticle && (
+            <>
               Voulez-vous vraiment supprimer l&apos;article{" "}
-              <span className="font-semibold text-slate-900 dark:text-white">
+              <strong className="text-slate-900 dark:text-white">
                 &laquo; {deletingArticle.title} &raquo;
-              </span>{" "}
+              </strong>{" "}
               ?
-            </p>
-
-            {errorMsg && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300 text-xs">
-                <AlertCircle className="size-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setDeletingArticle(null)}
-                className="cursor-pointer text-xs"
-              >
-                Annuler
-              </Button>
-              <Button
-                type="button"
-                onClick={handleDeletePost}
-                disabled={modalLoading}
-                className="bg-red-600 hover:bg-red-700 text-white cursor-pointer text-xs"
-              >
-                {modalLoading ? "Suppression…" : "Supprimer définitivement"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          )
+        }
+        loading={modalLoading}
+        error={errorMsg}
+        onConfirm={handleDeletePost}
+      />
     </div>
   );
 }

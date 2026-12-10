@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { DocumentUploader } from "@/components/shared/DocumentUploader";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { createResourceSchema, updateResourceSchema } from "@/validation/resource";
 import {
   applyServerActionErrors,
@@ -203,6 +204,7 @@ export function ResourceAdminList({
   const handleDelete = async () => {
     if (!deletingRes) return;
     setLoading(true);
+    setErrorMsg(null);
     const res = await deleteResourceAction(deletingRes.id);
     setLoading(false);
     if (res.success) {
@@ -340,7 +342,10 @@ export function ResourceAdminList({
 
                       <button
                         type="button"
-                        onClick={() => setDeletingRes(r)}
+                        onClick={() => {
+                          setErrorMsg(null);
+                          setDeletingRes(r);
+                        }}
                         className="size-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
                         title="Supprimer"
                       >
@@ -581,31 +586,25 @@ export function ResourceAdminList({
         </div>
       )}
 
-      {deletingRes && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Supprimer la ressource
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Confirmez-vous la suppression de{" "}
+      <ConfirmDeleteDialog
+        open={Boolean(deletingRes)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingRes(null);
+        }}
+        title="Supprimer la ressource"
+        subtitle="Cette ressource ne sera plus accessible aux membres."
+        description={
+          deletingRes && (
+            <>
+              Confirmez-vous la suppression définitive de{" "}
               <strong className="text-slate-900 dark:text-white">{deletingRes.title}</strong> ?
-            </p>
-            <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setDeletingRes(null)} className="text-xs">
-                Annuler
-              </Button>
-              <Button
-                onClick={handleDelete}
-                disabled={loading}
-                className="bg-red-600 hover:bg-red-700 text-white text-xs"
-              >
-                {loading ? "Suppression…" : "Supprimer"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          )
+        }
+        loading={loading}
+        error={errorMsg}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { revalidatePath } from "next/cache";
+import { fromZodError } from "@/lib/core";
 import { partenaires as staticPartenaires } from "@/data/partenaires";
 import {
   partnerSchema,
@@ -27,10 +28,7 @@ export async function createPartnerAction(data: PartnerInput) {
 
   const parsed = partnerSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   try {
@@ -60,10 +58,7 @@ export async function updatePartnerAction(id: string, data: PartnerInput) {
 
   const parsed = partnerSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   try {
@@ -181,10 +176,7 @@ export async function createTestimonialAction(data: TestimonialInput) {
 
   const parsed = testimonialSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   try {
@@ -216,10 +208,7 @@ export async function updateTestimonialAction(id: string, data: TestimonialInput
 
   const parsed = testimonialSchema.safeParse(data);
   if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.issues[0]?.message || "Données invalides.",
-    };
+    return fromZodError(parsed.error, "Données invalides.");
   }
 
   try {

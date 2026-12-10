@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { updateApplicationStatusSchema } from "@/validation/application";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import {
   applyServerActionErrors,
   clearFieldError,
@@ -152,6 +153,7 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
   const handleDelete = async () => {
     if (!deletingApp) return;
     setLoading(true);
+    setErrorMsg(null);
     const res = await deleteApplicationAction(deletingApp.id);
     setLoading(false);
     if (res.success) {
@@ -311,7 +313,10 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
 
                     <button
                       type="button"
-                      onClick={() => setDeletingApp(app)}
+                      onClick={() => {
+                        setErrorMsg(null);
+                        setDeletingApp(app);
+                      }}
                       title="Supprimer ce dossier"
                       className="size-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 cursor-pointer"
                     >
@@ -478,32 +483,26 @@ export function ApplicationAdminList({ applications }: ApplicationAdminListProps
         </div>
       )}
 
-      {/* Modale suppression */}
-      {deletingApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Supprimer la candidature
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
+      <ConfirmDeleteDialog
+        open={Boolean(deletingApp)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingApp(null);
+        }}
+        title="Supprimer la candidature"
+        subtitle="Le dossier sera définitivement supprimé de la plateforme."
+        description={
+          deletingApp && (
+            <>
               Confirmez-vous la suppression définitive du dossier de{" "}
-              <strong className="text-slate-900 dark:text-white">{deletingApp.applicantName}</strong> ({deletingApp.programName}) ?
-            </p>
-            <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setDeletingApp(null)} className="text-xs">
-                Annuler
-              </Button>
-              <Button
-                onClick={handleDelete}
-                disabled={loading}
-                className="bg-red-600 hover:bg-red-700 text-white text-xs"
-              >
-                {loading ? "Suppression…" : "Supprimer"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+              <strong className="text-slate-900 dark:text-white">{deletingApp.applicantName}</strong>{" "}
+              ({deletingApp.programName}) ?
+            </>
+          )
+        }
+        loading={loading}
+        error={errorMsg}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

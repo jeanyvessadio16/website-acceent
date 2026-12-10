@@ -6,7 +6,6 @@ import {
   temoignages,
 } from "@/data/education/acceentElles";
 import {
-  ArrowRight,
   CheckCircle2,
   ClipboardList,
   GraduationCap,
@@ -14,7 +13,6 @@ import {
   Quote,
   UserRound,
 } from "lucide-react";
-import Link from "next/link";
 import Image from "next/image";
 import { createPageMetadata } from "@/lib/seo";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calendar, ArrowLeft, BookOpen, Clock, UserCheck, Maximize2, X, Share2, Check, ExternalLink } from "lucide-react";
+import { Calendar, ArrowLeft, BookOpen, Clock, Maximize2, X, Share2, Check, ExternalLink } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FadeIn } from "@/components/shared/Animations";
 import { Button } from "@/components/ui/button";

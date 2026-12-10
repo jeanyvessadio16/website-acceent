@@ -21,6 +21,7 @@ import {
   registerForEventAction,
   unregisterFromEventAction,
 } from "@/actions/event";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 
 export interface PublicEventItem {
   id: string;
@@ -52,6 +53,9 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
   const [timeFilter, setTimeFilter] = useState<"upcoming" | "past">("upcoming");
   const [poleFilter, setPoleFilter] = useState<"ALL" | ProgramPoleKey>("ALL");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [cancellingEvent, setCancellingEvent] = useState<PublicEventItem | null>(null);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
@@ -87,16 +91,19 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
     }
   };
 
-  const handleUnregister = async (eventId: string) => {
-    setLoadingId(eventId);
+  const handleUnregister = async () => {
+    if (!cancellingEvent) return;
+    setCancelLoading(true);
+    setCancelError(null);
     setFeedback(null);
-    const res = await unregisterFromEventAction(eventId);
-    setLoadingId(null);
+    const res = await unregisterFromEventAction(cancellingEvent.id);
+    setCancelLoading(false);
     if (res.success) {
+      setCancellingEvent(null);
       setFeedback({ type: "success", text: res.message });
       router.refresh();
     } else {
-      setFeedback({ type: "error", text: res.message });
+      setCancelError(res.message);
     }
   };
 
@@ -272,15 +279,14 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                           {!isPast && (
                             <button
                               type="button"
-                              disabled={isLoading}
-                              onClick={() => handleUnregister(ev.id)}
+                              disabled={isLoading || cancelLoading}
+                              onClick={() => {
+                                setCancelError(null);
+                                setCancellingEvent(ev);
+                              }}
                               className="text-red-600 hover:text-red-700 flex items-center gap-1 cursor-pointer"
                             >
-                              {isLoading ? (
-                                <Loader2 className="size-3.5 animate-spin" />
-                              ) : (
-                                <XCircle className="size-3.5" />
-                              )}
+                              <XCircle className="size-3.5" />
                               <span>Annuler</span>
                             </button>
                           )}
@@ -334,6 +340,29 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
           })}
         </div>
       )}
+
+      <ConfirmDeleteDialog
+        open={Boolean(cancellingEvent)}
+        onOpenChange={(open) => {
+          if (!open) setCancellingEvent(null);
+        }}
+        title="Annuler votre inscription"
+        subtitle="Votre billet sera supprimé et votre place sera libérée."
+        confirmLabel="Annuler l'inscription"
+        loadingLabel="Annulation…"
+        description={
+          cancellingEvent && (
+            <>
+              Voulez-vous vraiment annuler votre inscription à{" "}
+              <strong className="text-slate-900 dark:text-white">{cancellingEvent.title}</strong>
+              {cancellingEvent.myTicketCode ? ` (billet ${cancellingEvent.myTicketCode})` : ""} ?
+            </>
+          )
+        }
+        loading={cancelLoading}
+        error={cancelError}
+        onConfirm={handleUnregister}
+      />
     </div>
   );
 }

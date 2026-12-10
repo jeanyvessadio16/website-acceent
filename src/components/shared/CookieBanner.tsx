@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Cookie, ShieldCheck, Check, X, Settings2, Lock, ChevronRight, Info } from "lucide-react";
+import { Cookie, ShieldCheck, Check, X, Settings2, Lock, ChevronRight } from "lucide-react";
 import {
   getStoredCookieConsent,
   setStoredCookieConsent,
@@ -28,12 +28,6 @@ export function CookieBanner() {
       // Petite temporisation pour une entrée fluide
       const timer = setTimeout(() => setIsOpen(true), 800);
       return () => clearTimeout(timer);
-    } else {
-      setPreferences({
-        analytics: consent.analytics,
-        marketing: consent.marketing,
-        functional: consent.functional,
-      });
     }
   }, []);
 

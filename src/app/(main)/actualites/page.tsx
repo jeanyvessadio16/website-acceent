@@ -51,7 +51,7 @@ export default async function ActualitesPage() {
               Toutes les actualités <span className="text-[#836182]">ACCEENT</span>
             </h1>
             <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-              Découvrez nos derniers articles, l'avancement de nos projets et les réussites des jeunes et des femmes accompagnés à Ziguinchor.
+              Découvrez nos derniers articles, l&apos;avancement de nos projets et les réussites des jeunes et des femmes accompagnés à Ziguinchor.
             </p>
           </div>
         </FadeIn>

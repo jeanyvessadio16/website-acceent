@@ -22,6 +22,7 @@ import {
   unregisterFromEventAction,
 } from "@/actions/event";
 import type { PublicEventItem } from "@/components/events/PublicEventsList";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface MemberEventsListProps {
@@ -32,6 +33,9 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
   const router = useRouter();
   const [tab, setTab] = useState<"upcoming" | "past" | "tickets">("upcoming");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [cancellingEvent, setCancellingEvent] = useState<PublicEventItem | null>(null);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
@@ -65,16 +69,19 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
     }
   };
 
-  const handleUnregister = async (eventId: string) => {
-    setLoadingId(eventId);
+  const handleUnregister = async () => {
+    if (!cancellingEvent) return;
+    setCancelLoading(true);
+    setCancelError(null);
     setFeedback(null);
-    const res = await unregisterFromEventAction(eventId);
-    setLoadingId(null);
+    const res = await unregisterFromEventAction(cancellingEvent.id);
+    setCancelLoading(false);
     if (res.success) {
+      setCancellingEvent(null);
       setFeedback({ type: "success", text: res.message });
       router.refresh();
     } else {
-      setFeedback({ type: "error", text: res.message });
+      setCancelError(res.message);
     }
   };
 
@@ -213,15 +220,14 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
                         {!eventPast && (
                           <button
                             type="button"
-                            disabled={isLoading}
-                            onClick={() => handleUnregister(ev.id)}
+                            disabled={isLoading || cancelLoading}
+                            onClick={() => {
+                              setCancelError(null);
+                              setCancellingEvent(ev);
+                            }}
                             className="text-xs text-red-700 hover:text-red-800 bg-red-50 border border-red-200 dark:text-red-300 dark:hover:text-red-200 dark:bg-red-500/10 dark:border-red-500/20 flex items-center gap-1 px-2.5 py-1.5 rounded-lg cursor-pointer"
                           >
-                            {isLoading ? (
-                              <Loader2 className="size-3.5 animate-spin" />
-                            ) : (
-                              <XCircle className="size-3.5" />
-                            )}
+                            <XCircle className="size-3.5" />
                             <span className="hidden sm:inline">Annuler</span>
                           </button>
                         )}
@@ -267,6 +273,29 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
           })}
         </div>
       )}
+
+      <ConfirmDeleteDialog
+        open={Boolean(cancellingEvent)}
+        onOpenChange={(open) => {
+          if (!open) setCancellingEvent(null);
+        }}
+        title="Annuler votre inscription"
+        subtitle="Votre billet sera supprimé et votre place sera libérée."
+        confirmLabel="Annuler l'inscription"
+        loadingLabel="Annulation…"
+        description={
+          cancellingEvent && (
+            <>
+              Voulez-vous vraiment annuler votre inscription à{" "}
+              <strong className="text-slate-900 dark:text-white">{cancellingEvent.title}</strong>
+              {cancellingEvent.myTicketCode ? ` (billet ${cancellingEvent.myTicketCode})` : ""} ?
+            </>
+          )
+        }
+        loading={cancelLoading}
+        error={cancelError}
+        onConfirm={handleUnregister}
+      />
     </div>
   );
 }

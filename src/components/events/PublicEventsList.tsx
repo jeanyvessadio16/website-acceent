@@ -17,7 +17,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
-import { getEventDetailPath, isEventPast } from "@/lib/core/events";
+import {
+  type EventTimeFilter,
+  filterAndSortEvents,
+  getEventDetailPath,
+  isEventPast,
+} from "@/lib/core/events";
 import {
   registerForEventAction,
   unregisterFromEventAction,
@@ -51,7 +56,7 @@ interface PublicEventsListProps {
 
 export function PublicEventsList({ events, isAuthenticated }: PublicEventsListProps) {
   const router = useRouter();
-  const [timeFilter, setTimeFilter] = useState<"upcoming" | "past">("upcoming");
+  const [timeFilter, setTimeFilter] = useState<EventTimeFilter>("all");
   const [poleFilter, setPoleFilter] = useState<"ALL" | ProgramPoleKey>("ALL");
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [cancellingEvent, setCancellingEvent] = useState<PublicEventItem | null>(null);
@@ -63,21 +68,14 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
 
   const [now] = useState(() => Date.now());
 
-  const filtered = events
-    .filter((ev) => {
-      const eventPast = isEventPast(
-        { isPast: ev.isPast, startDate: ev.startDateIso },
-        now
-      );
-      const matchesTime = timeFilter === "upcoming" ? !eventPast : eventPast;
-      const matchesPole = poleFilter === "ALL" || ev.pole === poleFilter;
-      return matchesTime && matchesPole;
-    })
-    .sort((a, b) =>
-      timeFilter === "past"
-        ? Date.parse(b.startDateIso) - Date.parse(a.startDateIso)
-        : Date.parse(a.startDateIso) - Date.parse(b.startDateIso)
-    );
+  const poleScopedEvents = events.filter(
+    (ev) => poleFilter === "ALL" || ev.pole === poleFilter
+  );
+  const upcomingCount = poleScopedEvents.filter(
+    (ev) => !isEventPast({ isPast: ev.isPast, startDate: ev.startDateIso }, now)
+  ).length;
+  const pastCount = poleScopedEvents.length - upcomingCount;
+  const filtered = filterAndSortEvents(poleScopedEvents, timeFilter, now);
 
   const handleRegister = async (eventId: string) => {
     setLoadingId(eventId);
@@ -129,7 +127,18 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
 
       {/* Filtres */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3 rounded-3xl border border-slate-200/80 shadow-xs">
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
+          <button
+            type="button"
+            onClick={() => setTimeFilter("all")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              timeFilter === "all"
+                ? "bg-[#836182] text-white shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Tous ({poleScopedEvents.length})
+          </button>
           <button
             type="button"
             onClick={() => setTimeFilter("upcoming")}
@@ -139,7 +148,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            À venir
+            À venir ({upcomingCount})
           </button>
           <button
             type="button"
@@ -150,7 +159,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Événements passés
+            Passés ({pastCount})
           </button>
         </div>
 
@@ -188,7 +197,11 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
         <div className="text-center py-16 px-6 bg-white rounded-3xl border border-slate-200/80 shadow-xs max-w-2xl mx-auto space-y-3">
           <Calendar className="size-10 text-[#836182] mx-auto" />
           <h3 className="text-xl font-bold text-slate-900">
-            Aucun événement {timeFilter === "upcoming" ? "prévu" : "passé"} pour ce filtre
+            {timeFilter === "all"
+              ? "Aucun événement pour ce filtre"
+              : timeFilter === "upcoming"
+                ? "Aucun événement à venir pour ce filtre"
+                : "Aucun événement passé pour ce filtre"}
           </h3>
           <p className="text-sm text-slate-600">
             Revenez bientôt ou abonnez-vous à notre newsletter pour être informé·e des prochains ateliers et forums.
@@ -201,7 +214,10 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
             const remaining =
               ev.capacity !== null ? Math.max(0, ev.capacity - ev.registrationCount) : null;
             const isFull = remaining === 0;
-            const isPast = timeFilter === "past";
+            const isPast = isEventPast(
+              { isPast: ev.isPast, startDate: ev.startDateIso },
+              now
+            );
             const isLoading = loadingId === ev.id;
             const defaultImg =
               "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80";
@@ -236,11 +252,22 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                       </span>
                     )}
 
-                    {ev.isOnline && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-600 text-white text-[11px] font-bold">
-                        <Video className="size-3" /> En ligne
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      {ev.isOnline && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-600 text-white text-[11px] font-bold shadow-sm">
+                          <Video className="size-3" /> En ligne
+                        </span>
+                      )}
+                      {isPast ? (
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-100 border border-white/15 text-[11px] font-bold shadow-sm">
+                          Passé
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold shadow-sm">
+                          À venir
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="absolute bottom-3 left-3 text-white text-xs font-bold bg-slate-950/70 backdrop-blur-md px-3 py-1 rounded-full border border-white/15 flex items-center gap-1.5">

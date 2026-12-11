@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  filterAndSortEvents,
   getEventDetailPath,
   getVisibleMeetingUrl,
   isEventPast,
@@ -84,6 +85,30 @@ describe("Event Past/Upcoming Status", () => {
         true
       ),
       null
+    );
+  });
+
+  it("filtre et trie correctement tous, à venir (croissant) et passés (décroissant)", () => {
+    const nowMs = Date.parse("2026-12-09T12:00:00.000Z");
+    const sample = [
+      { id: "up-late", isPast: false, startDateIso: "2026-12-22T10:00:00.000Z" },
+      { id: "past-old", isPast: false, startDateIso: "2026-11-01T10:00:00.000Z" },
+      { id: "past-forced-future", isPast: true, startDateIso: "2026-12-30T10:00:00.000Z" },
+      { id: "up-soon", isPast: false, startDateIso: "2026-12-10T10:00:00.000Z" },
+      { id: "past-recent", isPast: false, startDateIso: "2026-12-05T10:00:00.000Z" },
+    ];
+
+    assert.deepEqual(
+      filterAndSortEvents(sample, "upcoming", nowMs).map((e) => e.id),
+      ["up-soon", "up-late"]
+    );
+    assert.deepEqual(
+      filterAndSortEvents(sample, "past", nowMs).map((e) => e.id),
+      ["past-forced-future", "past-recent", "past-old"]
+    );
+    assert.deepEqual(
+      filterAndSortEvents(sample, "all", nowMs).map((e) => e.id),
+      ["up-soon", "up-late", "past-forced-future", "past-recent", "past-old"]
     );
   });
 });

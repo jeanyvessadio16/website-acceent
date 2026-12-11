@@ -18,7 +18,11 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
-import { getEventDetailPath, isEventPast } from "@/lib/core/events";
+import {
+  filterAndSortEvents,
+  getEventDetailPath,
+  isEventPast,
+} from "@/lib/core/events";
 import {
   registerForEventAction,
   unregisterFromEventAction,
@@ -33,7 +37,7 @@ interface MemberEventsListProps {
 
 export function MemberEventsList({ events }: MemberEventsListProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"upcoming" | "past" | "tickets">("upcoming");
+  const [tab, setTab] = useState<"all" | "upcoming" | "past" | "tickets">("all");
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [cancellingEvent, setCancellingEvent] = useState<PublicEventItem | null>(null);
   const [cancelLoading, setCancelLoading] = useState(false);
@@ -43,20 +47,23 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
   );
 
   const [now] = useState(() => Date.now());
-  const upcomingEvents = events.filter(
-    (e) => !isEventPast({ isPast: e.isPast, startDate: e.startDateIso }, now)
+  const allEvents = filterAndSortEvents(events, "all", now);
+  const upcomingEvents = filterAndSortEvents(events, "upcoming", now);
+  const pastEvents = filterAndSortEvents(events, "past", now);
+  const myTickets = filterAndSortEvents(
+    events.filter((e) => e.myTicketCode !== null),
+    "all",
+    now
   );
-  const pastEvents = events
-    .filter((e) => isEventPast({ isPast: e.isPast, startDate: e.startDateIso }, now))
-    .sort((a, b) => Date.parse(b.startDateIso) - Date.parse(a.startDateIso));
-  const myTickets = events.filter((e) => e.myTicketCode !== null);
 
   const displayed =
-    tab === "upcoming"
-      ? upcomingEvents
-      : tab === "past"
-      ? pastEvents
-      : myTickets;
+    tab === "all"
+      ? allEvents
+      : tab === "upcoming"
+        ? upcomingEvents
+        : tab === "past"
+          ? pastEvents
+          : myTickets;
 
   const handleRegister = async (eventId: string) => {
     setLoadingId(eventId);
@@ -107,13 +114,19 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
       )}
 
       {/* Onglets shadcn */}
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "upcoming" | "past" | "tickets")}>
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as "all" | "upcoming" | "past" | "tickets")}
+      >
         <TabsList className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl h-auto flex-wrap">
+          <TabsTrigger value="all" className="rounded-lg px-4 py-2 text-xs font-bold cursor-pointer">
+            Tous ({allEvents.length})
+          </TabsTrigger>
           <TabsTrigger value="upcoming" className="rounded-lg px-4 py-2 text-xs font-bold cursor-pointer">
-            Prochains événements ({upcomingEvents.length})
+            À venir ({upcomingEvents.length})
           </TabsTrigger>
           <TabsTrigger value="past" className="rounded-lg px-4 py-2 text-xs font-bold cursor-pointer">
-            Événements passés ({pastEvents.length})
+            Passés ({pastEvents.length})
           </TabsTrigger>
           <TabsTrigger value="tickets" className="rounded-lg px-4 py-2 text-xs font-bold cursor-pointer flex items-center gap-1.5">
             <Ticket className="size-3.5" />
@@ -129,8 +142,10 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
             {tab === "tickets"
               ? "Vous n'avez aucun billet pour le moment."
               : tab === "past"
-              ? "Aucun événement passé enregistré pour le moment."
-              : "Aucun événement à venir programmé actuellement."}
+                ? "Aucun événement passé enregistré pour le moment."
+                : tab === "upcoming"
+                  ? "Aucun événement à venir programmé actuellement."
+                  : "Aucun événement disponible pour le moment."}
           </p>
           <p className="text-slate-500 dark:text-slate-400 text-xs">
             Inscrivez-vous en 1 clic à nos ateliers pour recevoir et télécharger votre billet PDF officiel.
@@ -156,7 +171,16 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {eventPast ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                          Passé
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+                          À venir
+                        </span>
+                      )}
                       {poleMeta && (
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${poleMeta.badge}`}

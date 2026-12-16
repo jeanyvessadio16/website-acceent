@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Card } from "../ui/card";
 import { partenaires as staticPartenaires } from "@/data/partenaires";
@@ -15,7 +16,13 @@ interface PartenaireProps {
   items?: PublicPartnerItem[];
 }
 
-function PartnerCard({ partenaire }: { partenaire: PublicPartnerItem }) {
+function PartnerCard({
+  partenaire,
+  isDuplicate = false,
+}: {
+  partenaire: PublicPartnerItem;
+  isDuplicate?: boolean;
+}) {
   const hasWebsite = Boolean(partenaire.website && partenaire.website !== "#");
   const canOptimize = isOptimizableImageUrl(partenaire.logo);
 
@@ -60,6 +67,7 @@ function PartnerCard({ partenaire }: { partenaire: PublicPartnerItem }) {
               href={partenaire.website || "#"}
               target="_blank"
               rel="noopener noreferrer"
+              tabIndex={isDuplicate ? -1 : undefined}
               className="inline-flex w-full items-center justify-center rounded-full bg-slate-950 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-800"
             >
               Visiter
@@ -74,29 +82,46 @@ function PartnerCard({ partenaire }: { partenaire: PublicPartnerItem }) {
 export default function Partenaire({ items }: PartenaireProps) {
   const sourceList: PublicPartnerItem[] =
     items && items.length > 0 ? items : staticPartenaires;
+  const repeatCount = Math.max(1, Math.ceil(8 / sourceList.length));
+  const marqueeItems = Array.from({ length: repeatCount }, (_, copyIndex) =>
+    sourceList.map((partenaire) => ({
+      partenaire,
+      uniqueKey: `${copyIndex}-${partenaire.id}`,
+    }))
+  ).flat();
+  const durationSeconds = Math.max(24, Math.round(marqueeItems.length * 2.2));
 
   return (
     <section className="space-y-8 rounded-4xl border border-slate-200/60 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur-xl md:p-10">
       <div className="mx-auto max-w-3xl text-center">
-        <h2 className="text-fluid-h2 text-slate-950 mb-4">Nos partenaires</h2>
+        <h2 id="partenaires-heading" className="text-fluid-h2 text-slate-950 mb-4">
+          Les partenaires d&apos;ACCEENT
+        </h2>
         <p className="mx-auto max-w-2xl text-fluid-p text-slate-600">
-          Nos partenaires sont des acteurs clés dans notre mission.
+          Nos partenaires sont des acteurs clés qui soutiennent la mission d&apos;ACCEENT à Ziguinchor et en Casamance.
         </p>
       </div>
 
-      <div className="partner-marquee relative overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-slate-950/5 py-6">
+      <div
+        className="partner-marquee relative overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-slate-950/5 py-6"
+        style={{ "--partner-speed": `${durationSeconds}s` } as CSSProperties}
+      >
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-24 bg-gradient-to-r from-white to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24 bg-gradient-to-l from-white to-transparent" />
 
         <div className="partner-track">
           <div className="partner-group">
-            {sourceList.map((partenaire) => (
-              <PartnerCard key={`p1-${partenaire.id}`} partenaire={partenaire} />
+            {marqueeItems.map(({ partenaire, uniqueKey }) => (
+              <PartnerCard key={`p1-${uniqueKey}`} partenaire={partenaire} />
             ))}
           </div>
           <div className="partner-group" aria-hidden="true">
-            {sourceList.map((partenaire) => (
-              <PartnerCard key={`p2-${partenaire.id}`} partenaire={partenaire} />
+            {marqueeItems.map(({ partenaire, uniqueKey }) => (
+              <PartnerCard
+                key={`p2-${uniqueKey}`}
+                partenaire={partenaire}
+                isDuplicate
+              />
             ))}
           </div>
         </div>

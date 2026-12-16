@@ -33,7 +33,7 @@ export const metadata = createPageMetadata({
 
 export default function WROPage() {
   const programme = {
-    titre: "World Robot Olympiad (WRO)",
+    titre: "WRO Sénégal — Robotique avec ACCEENT",
     description:
       "Compétition internationale WRO, ateliers d'initiation et challenges locaux à Ziguinchor. Apprendre à programmer, construire, collaborer… et s'amuser.",
   };

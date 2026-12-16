@@ -23,7 +23,7 @@ export const metadata = createPageMetadata({
 
 export default function AtelierEntreprenariat() {
   const programme = {
-    titre: "Atelier Entrepreneuriat",
+    titre: "Ateliers d'Entrepreneuriat — ACCEENT",
     description:
       "Encourager l'esprit d'entreprise chez les jeunes de Ziguinchor, moments forts à revivre.",
   };
@@ -67,7 +67,7 @@ export default function AtelierEntreprenariat() {
               Inspiration et Action
             </span>
             <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 mb-4">
-              À propos de l&apos;atelier
+              À propos des ateliers d&apos;ACCEENT
             </h2>
             <p className="mx-auto max-w-3xl text-slate-600 text-base sm:text-lg leading-relaxed">
               Cet atelier intensif est conçu pour stimuler la créativité et l&apos;innovation. Nous mettons à disposition des jeunes les outils et méthodes nécessaires pour passer de l&apos;idée à l&apos;action concrète.

@@ -25,7 +25,12 @@ import { contactSchema, ContactFormData } from "../../../validation/contact";
 import { submitContactAction } from "@/actions/contact";
 import { cn } from "@/lib/utils";
 
-export default function Contact() {
+interface ContactProps {
+  headingAs?: "h1" | "h2";
+}
+
+export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
+  const HeadingTag = headingAs;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [formError, setFormError] = useState("");
@@ -88,11 +93,11 @@ export default function Contact() {
             <span className="mb-3 inline-block rounded-full border border-slate-200 bg-white px-4 py-1 text-xs font-bold uppercase tracking-wider text-primary shadow-2xs">
               Contact
             </span>
-            <h2 className="mb-3 text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+            <HeadingTag className="mb-3 text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
               Contactez ACCEENT
-            </h2>
+            </HeadingTag>
             <p className="mx-auto max-w-2xl text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed">
-              Une question sur nos programmes ou nos activités à Ziguinchor ? N&apos;hésitez pas à nous écrire ou nous contacter directement.
+              Une question sur les programmes ou les activités d&apos;ACCEENT à Ziguinchor ? N&apos;hésitez pas à nous écrire ou à nous contacter directement.
             </p>
           </FadeIn>
 

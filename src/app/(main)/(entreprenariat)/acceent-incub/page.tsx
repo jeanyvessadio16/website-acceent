@@ -52,7 +52,7 @@ export default function AcceentIncub() {
             Incubation et Accompagnement
           </span>
           <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 mb-4">
-            À propos du programme
+            À propos d&apos;ACCEENT&apos;INCUB
           </h2>
           <p className="mx-auto max-w-3xl text-slate-600 text-base sm:text-lg leading-relaxed">
             <strong>ACCEENT&apos;INCUB</strong> est un programme d&apos;incubation dédié aux jeunes porteurs et porteuses de projets de la région de Ziguinchor. Il a pour ambition de transformer des idées en initiatives concrètes, viables et porteuses de sens, en accompagnant les jeunes tout au long de leur parcours entrepreneurial. Le programme s&apos;adresse en priorité à des jeunes qui ont du potentiel mais manquent souvent de cadre, de conseils ou de ressources pour lancer et faire évoluer leur projet.

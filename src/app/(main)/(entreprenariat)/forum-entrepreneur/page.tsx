@@ -22,7 +22,7 @@ export const metadata = createPageMetadata({
 
 export default function ForumEntrepreneur() {
   const programme = {
-    title: "Forum des acteurs locaux",
+    title: "Forum des Entrepreneurs — ACCEENT",
     description:
       "Rencontres et échanges autour du développement local à Ziguinchor. Un espace unique pour connecter les innovateurs et les décideurs.",
     text: "Événement Annuel",
@@ -63,7 +63,7 @@ export default function ForumEntrepreneur() {
           <div className="section-container relative z-10">
             <div className="mb-12 text-center">
               <h2 className="text-fluid-h2 text-primary mb-4">
-                Au programme du forum
+                Au programme du Forum ACCEENT
               </h2>
               <p className="text-fluid-p text-slate-600 max-w-2xl mx-auto">
                 Le Forum est conçu pour maximiser les opportunités de

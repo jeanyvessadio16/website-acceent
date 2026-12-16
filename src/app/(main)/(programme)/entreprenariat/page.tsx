@@ -49,7 +49,7 @@ export default function Entreprenariat() {
       />
       <HeaderLayout
         text="Domaine"
-        title="Entrepreneuriat"
+        title="Entrepreneuriat — ACCEENT"
         description="Accompagnement, incubation et développement d'initiatives économiques durablement ancrées dans les territoires."
         bgImage="/images/entreprenariat-eco.jpeg"
         highlights={[
@@ -65,7 +65,7 @@ export default function Entreprenariat() {
           <div className="section-container">
             <FadeIn className="mx-auto max-w-3xl text-center">
               <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 mb-3">
-                Nos programmes d&apos;entrepreneuriat
+                Les programmes d&apos;entrepreneuriat d&apos;ACCEENT
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
                 Nous accompagnons les porteurs de projets et les acteurs locaux pour créer des initiatives viables et durables.

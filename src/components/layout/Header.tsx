@@ -42,7 +42,8 @@ const NAV_DOMAINES = [
 ] as const;
 
 const NAV_END = [
-  { label: "Actualités", href: "/actualites" },
+  // Masqué temporairement
+  // { label: "Actualités", href: "/actualites" },
   { label: "Événements", href: "/evenements" },
 ] as const;
 

@@ -39,7 +39,7 @@ export function TestimonialsSection({
             Ils témoignent de l&apos;impact ACCEENT
           </h2>
           <p className="text-slate-600 text-base leading-relaxed">
-            Paroles de jeunes entrepreneurs, étudiantes et membres accompagnés dans nos programmes à Ziguinchor.
+            Paroles de jeunes entrepreneurs, étudiantes et membres accompagnés dans les programmes ACCEENT à Ziguinchor.
           </p>
         </FadeIn>
 

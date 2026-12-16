@@ -78,7 +78,7 @@ export default function AcceentEllesPage() {
                 Inclusion, éducation et autonomie
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4 leading-tight">
-                À propos du programme
+                À propos du programme ACCEENT-Elles
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
                 ACCEENT4ELLES est un programme initié par ACCEENT pour

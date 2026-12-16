@@ -61,7 +61,7 @@ export default function About() {
           { name: "À Propos", item: "/about" },
         ]}
       />
-      <main className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-slate-50">
         {/* 1. HERO SECTION */}
         <section
           className="relative w-full h-[calc(100dvh-5rem)] flex flex-col justify-center items-start overflow-hidden bg-slate-900"
@@ -331,7 +331,7 @@ export default function About() {
             </div>
           </FadeIn>
         </section>
-      </main>
+      </div>
     </>
   );
 }

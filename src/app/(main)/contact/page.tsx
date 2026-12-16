@@ -28,7 +28,7 @@ export default function ContactPage() {
           { name: "Contact", item: "/contact" },
         ]}
       />
-      <Contact />
+      <Contact headingAs="h1" />
     </>
   );
 }

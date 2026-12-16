@@ -8,13 +8,13 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/dashboard/", "/auth/"],
+        disallow: ["/api/", "/admin/", "/auteur/", "/dashboard/", "/auth/"],
       },
       // Robots des moteurs de recherche classiques — accès complet au contenu public
       {
         userAgent: ["Googlebot", "Bingbot", "Slurp", "DuckDuckBot", "Baiduspider"],
         allow: "/",
-        disallow: ["/api/", "/admin/", "/dashboard/", "/auth/"],
+        disallow: ["/api/", "/admin/", "/auteur/", "/dashboard/", "/auth/"],
       },
       // Robots IA / LLMs — accès autorisé au contenu public pour indexation GEO
       // GEO (Generative Engine Optimization) : permettre aux IA de lire le site
@@ -36,7 +36,7 @@ export default function robots(): MetadataRoute.Robots {
           "AI2Bot",           // Allen Institute for AI
         ],
         allow: "/",
-        disallow: ["/api/", "/admin/", "/dashboard/", "/auth/"],
+        disallow: ["/api/", "/admin/", "/auteur/", "/dashboard/", "/auth/"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

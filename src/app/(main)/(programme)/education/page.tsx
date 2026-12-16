@@ -49,7 +49,7 @@ export default function Education() {
       />
       <HeaderLayout
         text="Domaine"
-        title="Éducation"
+        title="Éducation — ACCEENT"
         description="Nos programmes d'éducation développent les compétences, la confiance et l'autonomie des jeunes et des femmes à travers des parcours concrets."
         bgImage="/images/educaton.jpg"
         highlights={[
@@ -65,7 +65,7 @@ export default function Education() {
           <div className="section-container">
             <FadeIn className="mx-auto max-w-3xl text-center">
               <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 mb-3">
-                Nos programmes d&apos;éducation
+                Les programmes d&apos;éducation d&apos;ACCEENT
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
                 Nous accompagnons les jeunes et les femmes vers l&apos;autonomie

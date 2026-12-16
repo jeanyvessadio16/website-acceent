@@ -4,40 +4,47 @@
 
 @keyframes partner-marquee {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 
 .partner-marquee {
   --partner-gap: 1.5rem;
-  --partner-speed: 30s;
+  --partner-speed: 35s;
 }
 
 .partner-track {
   display: flex;
+  flex-wrap: nowrap;
   width: max-content;
-  gap: var(--partner-gap);
-  padding-inline: 1rem;
-  animation: partner-marquee var(--partner-speed) linear infinite;
-  will-change: transform;
 }
 
 .partner-group {
   display: flex;
+  flex-wrap: nowrap;
   flex-shrink: 0;
   gap: var(--partner-gap);
+  padding-right: var(--partner-gap);
+  animation: partner-marquee var(--partner-speed) linear infinite;
+  will-change: transform;
 }
 
-.partner-marquee:hover .partner-track {
+@media (hover: hover) and (pointer: fine) {
+  .partner-marquee:has(a:hover) .partner-group {
+    animation-play-state: paused;
+  }
+}
+
+.partner-marquee:focus-within .partner-group {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .partner-track {
-    animation: none;
+  .partner-group {
+    animation-duration: calc(var(--partner-speed, 35s) * 1.8);
   }
 }
 

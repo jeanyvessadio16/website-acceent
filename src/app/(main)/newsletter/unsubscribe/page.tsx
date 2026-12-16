@@ -25,7 +25,7 @@ export default async function NewsletterUnsubscribePage({
   const isConfirmStep = Boolean(validToken) && !isSuccess && status !== "invalid";
 
   return (
-    <main className="min-h-[70vh] bg-slate-50/70 flex items-center justify-center px-4 py-16">
+    <div className="min-h-[70vh] bg-slate-50/70 flex items-center justify-center px-4 py-16">
       <div className="max-w-md w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-5">
         <div
           className={`size-14 rounded-2xl mx-auto flex items-center justify-center ${
@@ -97,6 +97,6 @@ export default async function NewsletterUnsubscribePage({
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

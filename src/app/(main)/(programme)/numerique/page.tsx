@@ -49,7 +49,7 @@ export default function Numerique() {
       />
       <HeaderLayout
         text="Domaine"
-        title="Numérique"
+        title="Numérique — ACCEENT"
         description="Nos programmes numériques développent les compétences, renforcent la confiance et favorisent l'inclusion digitale des jeunes et des femmes en Casamance."
         bgImage="/images/WRO.webp"
         highlights={[
@@ -65,7 +65,7 @@ export default function Numerique() {
           <div className="section-container">
             <FadeIn className="mx-auto max-w-3xl text-center">
               <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 mb-3">
-                Nos programmes du numérique
+                Les programmes numériques d&apos;ACCEENT
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
                 Nous accompagnons les jeunes et les femmes vers l&apos;autonomie avec des parcours pédagogiques modernes et adaptés à leur réalité.

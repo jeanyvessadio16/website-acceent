@@ -31,11 +31,11 @@ export default function AI4GoodPage() {
         items={[
           { name: "Accueil", item: "/" },
           { name: "Numérique", item: "/numerique" },
-          { name: "AI4GOOD Festival", item: "/ia4good" },
+          { name: "AI4GOOD Festival", item: "/ai4good" },
         ]}
       />
       <ProgrammeLayout
-      titre="AI4GOOD Festival"
+      titre="AI4GOOD Festival — ACCEENT"
       description="Ensemble, créons un futur numérique où la technologie élève, protège et émancipe."
       image="/images/ai4good.png"
       text="Programme Numérique"
@@ -77,7 +77,7 @@ export default function AI4GoodPage() {
       <div className="space-y-8">
         <FadeIn delay={0.3} direction="down" className="text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
-            Nos piliers d&apos;action
+            Les piliers d&apos;action AI4GOOD avec ACCEENT
           </h2>
           <p className="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
             Découvrez comment nous structurons notre approche pour maximiser notre impact positif.

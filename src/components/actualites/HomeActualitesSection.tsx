@@ -28,7 +28,7 @@ export function HomeActualitesSection({ posts }: HomeActualitesSectionProps) {
               <span>Actualités &amp; Publications</span>
             </div>
             <h2 id="home-actualites-heading" className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight">
-              Nos dernières actualités
+              Les dernières actualités d&apos;ACCEENT
             </h2>
             <p className="text-slate-600 text-base leading-relaxed">
               Découvrez les récents évènements, projets et réalisations d&apos;ACCEENT sur le terrain à Ziguinchor.

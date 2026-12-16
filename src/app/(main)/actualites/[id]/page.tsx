@@ -101,7 +101,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
           { name: post.title, item: `/actualites/${post.id}` },
         ]}
       />
-      <main className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
+      <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
         <PostDetailView
           post={{
             id: post.id,
@@ -116,7 +116,7 @@ export default async function PostDetailPage({ params }: PostPageProps) {
             authorName,
           }}
         />
-      </main>
+      </div>
     </>
   );
 }

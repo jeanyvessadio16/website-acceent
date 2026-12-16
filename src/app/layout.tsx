@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { rootMetadata, SITE_URL } from "@/lib/seo";
+import { rootMetadata } from "@/lib/seo";
 import { CookieBanner } from "@/components/shared/CookieBanner";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
@@ -38,11 +38,6 @@ export default async function RootLayout({
       className={`${inter.variable} h-full antialiased overflow-x-hidden w-full max-w-full`}
     >
       <head>
-        {/* hreflang — aide Google et les moteurs localisés à cibler la bonne audience */}
-        <link rel="alternate" hrefLang="fr-SN" href={SITE_URL} />
-        <link rel="alternate" hrefLang="fr-FR" href={SITE_URL} />
-        <link rel="alternate" hrefLang="fr" href={SITE_URL} />
-        <link rel="alternate" hrefLang="x-default" href={SITE_URL} />
         {/* Déclaration explicite pour les crawlers IA */}
         <link rel="me" href="https://www.acceent.org" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />

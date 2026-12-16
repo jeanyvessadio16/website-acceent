@@ -2,7 +2,7 @@ import { createPageMetadata } from "@/lib/seo";
 import { findPublishedPosts } from "@/repositories/post.repository";
 import { ActualitesList } from "@/components/actualites/ActualitesList";
 import { FadeIn } from "@/components/shared/Animations";
-import { Newspaper } from "lucide-react";
+import { ArrowRight, CalendarDays, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
@@ -12,13 +12,13 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata = createPageMetadata({
-  title: "Actualités & Événements — Association ACCEENT Ziguinchor",
+  title: "Actualités & Publications — Association ACCEENT Ziguinchor",
   description:
-    "Suivez l'actualité des programmes, témoignages, événements et réussites portés par l'association ACCEENT en éducation, entrepreneuriat et numérique à Ziguinchor et en Casamance.",
+    "Suivez l'actualité des programmes, articles, témoignages et réussites portés par l'association ACCEENT en éducation, entrepreneuriat et numérique à Ziguinchor et en Casamance.",
   path: "/actualites",
   keywords: [
     "actualités ACCEENT Ziguinchor",
-    "événements Ziguinchor Casamance",
+    "publications ACCEENT Casamance",
     "projets association ACCEENT",
     "blog éducation Ziguinchor",
     "nouvelles entrepreneuriat Casamance",
@@ -38,7 +38,7 @@ export default async function ActualitesPage() {
           { name: "Actualités", item: "/actualites" },
         ]}
       />
-      <main className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
+      <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl space-y-12">
         {/* Header Hero */}
         <FadeIn direction="up">
@@ -53,6 +53,16 @@ export default async function ActualitesPage() {
             <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
               Découvrez nos derniers articles, l&apos;avancement de nos projets et les réussites des jeunes et des femmes accompagnés à Ziguinchor.
             </p>
+            <div className="pt-2">
+              <Link
+                href="/evenements"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-[#836182]/50 text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#836182] shadow-2xs transition-all"
+              >
+                <CalendarDays className="size-4 text-[#836182]" />
+                <span>Vous cherchez un atelier ou un forum ? Voir nos événements</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
           </div>
         </FadeIn>
 
@@ -132,7 +142,7 @@ export default async function ActualitesPage() {
           </div>
         </FadeIn>
       </div>
-    </main>
+    </div>
     </>
   );
 }

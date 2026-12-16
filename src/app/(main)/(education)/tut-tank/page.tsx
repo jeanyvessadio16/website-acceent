@@ -31,7 +31,7 @@ export const metadata = createPageMetadata({
 
 export default function TutTankPage() {
   const programme = {
-    titre: "TUT-TANK",
+    titre: "TUT-TANK — Programme d'ACCEENT",
     description:
       "Un accompagnement scolaire et social pour les jeunes filles vulnérables",
   };
@@ -67,7 +67,7 @@ export default function TutTankPage() {
                 Éducation, famille et autonomie
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4 leading-tight">
-                À propos du programme
+                À propos du programme TUT-TANK d&apos;ACCEENT
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
                 <strong>TUT-TANK</strong> est un programme mis en place par

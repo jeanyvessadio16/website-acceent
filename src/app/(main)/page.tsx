@@ -105,20 +105,26 @@ export default async function Home() {
       {/* ── 1. HERO (LCP optimisé : rendu immédiat sans délai d'opacité) ─────── */}
       <section
         aria-labelledby="hero-heading"
-        className="relative w-full min-h-[calc(100dvh-5rem)] flex flex-col justify-center items-start overflow-hidden py-12 sm:py-16"
+        className="relative w-full min-h-[calc(100dvh-5rem)] flex flex-col justify-center items-start overflow-hidden bg-slate-950 py-12 sm:py-16"
       >
         <Image
           src="/team/team.jpeg"
           alt="L'équipe ACCEENT en action à Ziguinchor"
           fill
-          className="object-cover object-center"
+          className="object-cover object-center brightness-50"
           priority
           fetchPriority="high"
           quality={80}
           sizes="100vw"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/45" />
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-slate-950/50 to-transparent" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/75 to-slate-950/60"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-slate-950/45"
+        />
 
         <div className="relative section-container z-10 flex flex-col items-start text-left text-white gap-5 sm:gap-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-semibold text-slate-100">
@@ -128,12 +134,12 @@ export default async function Home() {
 
           <h1
             id="hero-heading"
-            className="max-w-3xl text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight"
+            className="max-w-3xl text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight drop-shadow-xs"
           >
             <span className="text-[#d8b4d7] font-extrabold">ACCEENT</span> : Éducation, Entrepreneuriat &amp; Numérique
           </h1>
 
-          <p className="max-w-2xl text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed">
+          <p className="max-w-2xl text-slate-100 text-sm sm:text-base md:text-lg leading-relaxed">
             <abbr
               title="Action pour la Contribution Collective pour l'Éducation, l'Entrepreneuriat et le Numérique des Territoires"
               className="no-underline font-semibold text-white"
@@ -177,15 +183,15 @@ export default async function Home() {
           {/* Barre synthétique d'indicateurs */}
           <dl className="grid grid-cols-3 gap-4 sm:gap-8 pt-4 mt-2 border-t border-white/15 max-w-xl w-full">
             <div>
-              <dt className="text-[11px] sm:text-xs text-slate-300">Pôles d&apos;action</dt>
+              <dt className="text-[11px] sm:text-xs text-slate-200">Pôles d&apos;action</dt>
               <dd className="text-xl sm:text-2xl font-extrabold text-white">3</dd>
             </div>
             <div>
-              <dt className="text-[11px] sm:text-xs text-slate-300">Programmes actifs</dt>
+              <dt className="text-[11px] sm:text-xs text-slate-200">Programmes actifs</dt>
               <dd className="text-xl sm:text-2xl font-extrabold text-white">7</dd>
             </div>
             <div>
-              <dt className="text-[11px] sm:text-xs text-slate-300">Ancrage local</dt>
+              <dt className="text-[11px] sm:text-xs text-slate-200">Ancrage local</dt>
               <dd className="text-xl sm:text-2xl font-extrabold text-[#d8b4d7]">Santhiaba</dd>
             </div>
           </dl>
@@ -215,7 +221,7 @@ export default async function Home() {
                 id="presentation-heading"
                 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight"
               >
-                Un ancrage territorial fort au service de la communauté de Ziguinchor
+                ACCEENT, un ancrage territorial fort au service de Ziguinchor
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
                 Basée au quartier Santhiaba à Ziguinchor, l&apos;association ACCEENT
@@ -225,7 +231,7 @@ export default async function Home() {
               </p>
               <p className="text-slate-600 text-base leading-relaxed">
                 À travers des programmes pratiques, de l&apos;accompagnement à la création
-                d&apos;activité et du renforcement de capacités, nous œuvrons pour un
+                d&apos;activité et du renforcement de capacités, ACCEENT œuvre pour un
                 développement inclusif et autonome.
               </p>
 
@@ -292,10 +298,10 @@ export default async function Home() {
               id="domaines-heading"
               className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight mt-1 mb-3"
             >
-              3 domaines d&apos;intervention
+              Les 3 domaines d&apos;intervention d&apos;ACCEENT
             </h2>
             <p className="text-slate-600 text-base leading-relaxed">
-              Trois piliers complémentaires pour accompagner durablement les
+              Trois piliers complémentaires portés par ACCEENT pour accompagner durablement les
               parcours d&apos;apprentissage, d&apos;insertion et d&apos;initiative à Ziguinchor.
             </p>
           </FadeIn>
@@ -370,7 +376,7 @@ export default async function Home() {
               id="actions-heading"
               className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight mt-1 mb-3"
             >
-              Nos actions sur le terrain
+              Les actions d&apos;ACCEENT sur le terrain
             </h2>
             <p className="text-slate-600 text-base leading-relaxed">
               Aperçu des formations, ateliers et accompagnements menés par ACCEENT
@@ -446,9 +452,6 @@ export default async function Home() {
       >
         <div className="section-container">
           <FadeIn delay={0.1} direction="up">
-            <h2 id="partenaires-heading" className="sr-only">
-              Nos partenaires
-            </h2>
             <Partenaire items={partners} />
           </FadeIn>
         </div>

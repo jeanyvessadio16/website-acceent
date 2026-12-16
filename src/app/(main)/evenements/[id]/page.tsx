@@ -124,7 +124,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           { name: event.title, item: detailPath },
         ]}
       />
-      <main className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
+      <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
         <EventDetailView
           event={{
             id: event.id,
@@ -162,7 +162,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           isAuthenticated={Boolean(session)}
           initialIsPast={initialIsPast}
         />
-      </main>
+      </div>
     </>
   );
 }

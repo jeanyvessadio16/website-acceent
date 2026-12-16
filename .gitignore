@@ -41,7 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/app/generated/prisma
+/src/generated/prisma
 
 # local skills
 /skill-ingenierie-securite-uiux-fr.md

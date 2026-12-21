@@ -58,6 +58,7 @@ export async function createEventAction(data: CreateEventInput) {
         capacity: v.capacity ?? null,
         published: v.published,
         isPast: v.isPast,
+        participantsCount: v.isPast ? (v.participantsCount ?? null) : null,
         createdById: guard.session.userId,
       },
     });
@@ -71,6 +72,7 @@ export async function createEventAction(data: CreateEventInput) {
         title: event.title,
         startDate: event.startDate.toISOString(),
         isPast: event.isPast,
+        participantsCount: event.participantsCount,
       },
     });
 
@@ -106,7 +108,7 @@ export async function updateEventAction(eventId: string, data: UpdateEventInput)
   try {
     const existing = await prisma.event.findUnique({
       where: { id: eventId },
-      select: { id: true, createdById: true },
+      select: { id: true, createdById: true, isPast: true },
     });
 
     if (!existing) {
@@ -118,6 +120,7 @@ export async function updateEventAction(eventId: string, data: UpdateEventInput)
     }
 
     const v = parsed.data;
+    const effectiveIsPast = v.isPast !== undefined ? v.isPast : existing.isPast;
     const payload: Record<string, unknown> = {};
     if (v.title !== undefined) payload.title = v.title;
     if (v.description !== undefined) payload.description = v.description;
@@ -131,6 +134,11 @@ export async function updateEventAction(eventId: string, data: UpdateEventInput)
     if (v.capacity !== undefined) payload.capacity = v.capacity;
     if (v.published !== undefined) payload.published = v.published;
     if (v.isPast !== undefined) payload.isPast = v.isPast;
+    if (v.isPast === false) {
+      payload.participantsCount = null;
+    } else if (v.participantsCount !== undefined) {
+      payload.participantsCount = effectiveIsPast ? v.participantsCount : null;
+    }
 
     const updated = await prisma.event.update({
       where: { id: eventId },

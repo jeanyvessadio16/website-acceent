@@ -94,3 +94,22 @@ export function getVisibleMeetingUrl(
   const clean = event.meetingUrl?.trim();
   return clean || null;
 }
+
+/**
+ * Retourne le nombre de participants effectif d'un événement :
+ * privilégie le total saisi manuellement (`participantsCount`) lorsqu'il est renseigné,
+ * sinon retombe sur le nombre d'inscriptions enregistrées.
+ */
+export function getEffectiveParticipantsCount(event: {
+  participantsCount?: number | null;
+  registrationCount: number;
+}): number {
+  if (
+    typeof event.participantsCount === "number" &&
+    Number.isFinite(event.participantsCount) &&
+    event.participantsCount >= 0
+  ) {
+    return event.participantsCount;
+  }
+  return event.registrationCount;
+}

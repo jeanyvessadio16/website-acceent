@@ -182,9 +182,10 @@ model Event {
   startDate     DateTime
   endDate       DateTime?
   capacity      Int?
-  published     Boolean             @default(true)
-  isPast        Boolean             @default(false)
-  createdById   String
+  published         Boolean             @default(true)
+  isPast            Boolean             @default(false)
+  participantsCount Int?
+  createdById       String
   createdBy     User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
   registrations EventRegistration[]
   createdAt     DateTime            @default(now())

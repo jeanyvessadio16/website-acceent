@@ -80,6 +80,16 @@ export const createEventSchema = z.object({
     .optional(),
   published: z.boolean().default(true),
   isPast: z.boolean().default(false),
+  participantsCount: z
+    .number({
+      error: () =>
+        "Le nombre de participants doit être un nombre entier positif ou nul.",
+    })
+    .int("Le nombre de participants doit être un nombre entier.")
+    .min(0, "Le nombre de participants ne peut pas être négatif.")
+    .max(100000, "Le nombre de participants ne peut pas dépasser 100 000.")
+    .nullable()
+    .optional(),
 });
 
 export const updateEventSchema = createEventSchema.partial();

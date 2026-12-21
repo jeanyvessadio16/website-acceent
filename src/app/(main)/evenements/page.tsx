@@ -79,6 +79,7 @@ export default async function EvenementsPublicPage() {
           : null,
         capacity: ev.capacity,
         isPast: ev.isPast,
+        participantsCount: ev.participantsCount,
         registrationCount: ev._count.registrations,
         myTicketCode: myReg ? myReg.ticketCode : null,
         myRegistrationId: myReg ? myReg.id : null,

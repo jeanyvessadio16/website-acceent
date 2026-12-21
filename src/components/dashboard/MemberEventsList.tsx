@@ -20,6 +20,7 @@ import {
 import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
 import {
   filterAndSortEvents,
+  getEffectiveParticipantsCount,
   getEventDetailPath,
   isEventPast,
 } from "@/lib/core/events";
@@ -162,6 +163,10 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
               { isPast: ev.isPast, startDate: ev.startDateIso },
               now
             );
+            const participantCount = getEffectiveParticipantsCount({
+              participantsCount: ev.participantsCount,
+              registrationCount: ev.registrationCount,
+            });
             const isLoading = loadingId === ev.id;
 
             return (
@@ -226,9 +231,11 @@ export function MemberEventsList({ events }: MemberEventsListProps) {
                     </span>
                     <span className="flex items-center gap-1">
                       <Users className="size-3.5 text-[#836182]" />
-                      {remaining !== null
-                        ? `${remaining} place${remaining > 1 ? "s" : ""} restante${remaining > 1 ? "s" : ""}`
-                        : `${ev.registrationCount} inscrit${ev.registrationCount > 1 ? "s" : ""}`}
+                      {eventPast
+                        ? `${participantCount} participant${participantCount > 1 ? "s" : ""}`
+                        : remaining !== null
+                          ? `${remaining} place${remaining > 1 ? "s" : ""} restante${remaining > 1 ? "s" : ""}`
+                          : `${ev.registrationCount} inscrit${ev.registrationCount > 1 ? "s" : ""}`}
                     </span>
                   </div>
                 </div>

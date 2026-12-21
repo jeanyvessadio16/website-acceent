@@ -79,6 +79,7 @@ export interface AdminEventItem {
   capacity: number | null;
   published: boolean;
   isPast: boolean;
+  participantsCount: number | null;
   createdById: string;
   registrations: EventAttendeeItem[];
 }
@@ -114,6 +115,7 @@ export function EventAdminList({
   const [capacityStr, setCapacityStr] = useState("");
   const [published, setPublished] = useState(true);
   const [isPast, setIsPast] = useState(false);
+  const [participantsCountStr, setParticipantsCountStr] = useState("");
   const [nowMs] = useState(() => Date.now());
 
   const [loading, setLoading] = useState(false);
@@ -147,6 +149,7 @@ export function EventAdminList({
     setCapacityStr("");
     setPublished(true);
     setIsPast(false);
+    setParticipantsCountStr("");
     setErrorMsg(null);
     setFieldErrors({});
     setIsCreateOpen(true);
@@ -166,6 +169,9 @@ export function EventAdminList({
     setCapacityStr(ev.capacity !== null ? String(ev.capacity) : "");
     setPublished(ev.published);
     setIsPast(ev.isPast);
+    setParticipantsCountStr(
+      ev.participantsCount !== null ? String(ev.participantsCount) : ""
+    );
     setErrorMsg(null);
     setFieldErrors({});
   };
@@ -173,6 +179,11 @@ export function EventAdminList({
   const buildPayload = () => {
     const trimmedCap = capacityStr.trim();
     const parsedCap = trimmedCap === "" ? null : Number(trimmedCap);
+    const trimmedParticipants = participantsCountStr.trim();
+    const parsedParticipants =
+      !isPast || trimmedParticipants === ""
+        ? null
+        : Number(trimmedParticipants);
     return {
       title,
       description,
@@ -186,6 +197,7 @@ export function EventAdminList({
       capacity: parsedCap,
       published,
       isPast,
+      participantsCount: parsedParticipants,
     };
   };
 
@@ -384,8 +396,13 @@ export function EventAdminList({
                     </span>
                     <span className="flex items-center gap-1">
                       <Users className="size-3.5 text-cyan-600 dark:text-cyan-400" />
-                      {ev.registrations.length}
-                      {ev.capacity !== null ? ` / ${ev.capacity}` : ""} inscrit(s)
+                      {ev.participantsCount !== null
+                        ? `${ev.participantsCount} participant${ev.participantsCount > 1 ? "s" : ""}${
+                            ev.registrations.length > 0
+                              ? ` (${ev.registrations.length} inscrit(s) en ligne)`
+                              : ""
+                          }`
+                        : `${ev.registrations.length}${ev.capacity !== null ? ` / ${ev.capacity}` : ""} inscrit(s)`}
                     </span>
                   </div>
                 </div>
@@ -602,7 +619,12 @@ export function EventAdminList({
                     aria-checked={!isPast}
                     onClick={() => {
                       setIsPast(false);
-                      setFieldErrors((prev) => clearFieldError(prev, "isPast"));
+                      setFieldErrors((prev) =>
+                        clearFieldError(
+                          clearFieldError(prev, "isPast"),
+                          "participantsCount"
+                        )
+                      );
                     }}
                     className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
                       !isPast
@@ -641,6 +663,53 @@ export function EventAdminList({
                 </div>
                 <FormFieldError id="ev-isPast-error" message={fieldErrors.isPast} />
               </div>
+
+              {isPast && (
+                <div className="space-y-1.5 rounded-xl border border-[#836182]/25 bg-[#836182]/5 dark:bg-[#836182]/10 p-3.5">
+                  <Label
+                    htmlFor="ev-participantsCount"
+                    className="text-xs text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1.5"
+                  >
+                    <Users className="size-3.5 text-[#836182] dark:text-[#d8b4d7]" />
+                    <span>
+                      Nombre de participants{" "}
+                      <span className="text-slate-400 font-normal">(optionnel)</span>
+                    </span>
+                  </Label>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Saisissez directement le nombre total de participants ayant pris part à cet événement passé.
+                  </p>
+                  <Input
+                    id="ev-participantsCount"
+                    type="number"
+                    min={0}
+                    max={100000}
+                    step={1}
+                    placeholder="ex: 120"
+                    value={participantsCountStr}
+                    onChange={(e) => {
+                      setParticipantsCountStr(e.target.value);
+                      setFieldErrors((prev) =>
+                        clearFieldError(prev, "participantsCount")
+                      );
+                    }}
+                    aria-invalid={Boolean(fieldErrors.participantsCount)}
+                    aria-describedby={
+                      fieldErrors.participantsCount
+                        ? "ev-participantsCount-error"
+                        : undefined
+                    }
+                    className={fieldControlClass(
+                      Boolean(fieldErrors.participantsCount),
+                      "h-10 bg-white dark:bg-slate-900"
+                    )}
+                  />
+                  <FormFieldError
+                    id="ev-participantsCount-error"
+                    message={fieldErrors.participantsCount}
+                  />
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">

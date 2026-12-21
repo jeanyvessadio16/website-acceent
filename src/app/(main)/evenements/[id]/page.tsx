@@ -154,6 +154,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               : null,
             capacity: event.capacity,
             isPast: event.isPast,
+            participantsCount: event.participantsCount,
             registrationCount: event._count.registrations,
             myTicketCode: myRegistration?.ticketCode || null,
             myRegistrationId: myRegistration?.id || null,

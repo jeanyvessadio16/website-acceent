@@ -24,7 +24,10 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROGRAM_POLES, isSafeUrl, type ProgramPoleKey } from "@/lib/constants/platform";
-import { getEventDetailPath } from "@/lib/core/events";
+import {
+  getEffectiveParticipantsCount,
+  getEventDetailPath,
+} from "@/lib/core/events";
 import { registerForEventAction, unregisterFromEventAction } from "@/actions/event";
 import { FadeIn } from "@/components/shared/Animations";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
@@ -45,6 +48,7 @@ export interface EventDetailItem {
   endDateFormatted: string | null;
   capacity: number | null;
   isPast: boolean;
+  participantsCount?: number | null;
   registrationCount: number;
   myTicketCode: string | null;
   myRegistrationId: string | null;
@@ -79,6 +83,10 @@ export function EventDetailView({
   const poleMeta = event.pole ? PROGRAM_POLES[event.pole] : null;
   const remaining =
     event.capacity !== null ? Math.max(0, event.capacity - event.registrationCount) : null;
+  const participantCount = getEffectiveParticipantsCount({
+    participantsCount: event.participantsCount,
+    registrationCount: event.registrationCount,
+  });
   const isFull = remaining === 0;
   const safeImageSrc =
     event.imageUrl && isSafeUrl(event.imageUrl) ? event.imageUrl : DEFAULT_EVENT_IMAGE;
@@ -298,13 +306,15 @@ export function EventDetailView({
                       Participation
                     </dt>
                     <dd className="font-semibold text-slate-900 mt-0.5">
-                      {remaining !== null
-                        ? `${remaining} place${remaining > 1 ? "s" : ""} restante${
-                            remaining > 1 ? "s" : ""
-                          } sur ${event.capacity}`
-                        : `${event.registrationCount} inscrit${
-                            event.registrationCount > 1 ? "s" : ""
-                          }`}
+                      {initialIsPast
+                        ? `${participantCount} participant${participantCount > 1 ? "s" : ""}`
+                        : remaining !== null
+                          ? `${remaining} place${remaining > 1 ? "s" : ""} restante${
+                              remaining > 1 ? "s" : ""
+                            } sur ${event.capacity}`
+                          : `${event.registrationCount} inscrit${
+                              event.registrationCount > 1 ? "s" : ""
+                            }`}
                     </dd>
                   </div>
                 </div>

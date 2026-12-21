@@ -20,6 +20,7 @@ import { PROGRAM_POLES, type ProgramPoleKey } from "@/lib/constants/platform";
 import {
   type EventTimeFilter,
   filterAndSortEvents,
+  getEffectiveParticipantsCount,
   getEventDetailPath,
   isEventPast,
 } from "@/lib/core/events";
@@ -44,6 +45,7 @@ export interface PublicEventItem {
   endDateFormatted: string | null;
   capacity: number | null;
   isPast?: boolean;
+  participantsCount?: number | null;
   registrationCount: number;
   myTicketCode: string | null;
   myRegistrationId?: string | null;
@@ -218,6 +220,10 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
               { isPast: ev.isPast, startDate: ev.startDateIso },
               now
             );
+            const participantCount = getEffectiveParticipantsCount({
+              participantsCount: ev.participantsCount,
+              registrationCount: ev.registrationCount,
+            });
             const isLoading = loadingId === ev.id;
             const defaultImg =
               "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80";
@@ -294,9 +300,11 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                       </span>
                       <span className="flex items-center gap-1">
                         <Users className="size-3.5 text-[#836182]" />
-                        {remaining !== null
-                          ? `${remaining} place${remaining > 1 ? "s" : ""} restante${remaining > 1 ? "s" : ""}`
-                          : `${ev.registrationCount} inscrit${ev.registrationCount > 1 ? "s" : ""}`}
+                        {isPast
+                          ? `${participantCount} participant${participantCount > 1 ? "s" : ""}`
+                          : remaining !== null
+                            ? `${remaining} place${remaining > 1 ? "s" : ""} restante${remaining > 1 ? "s" : ""}`
+                            : `${ev.registrationCount} inscrit${ev.registrationCount > 1 ? "s" : ""}`}
                       </span>
                     </div>
 

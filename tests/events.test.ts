@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   filterAndSortEvents,
+  getEffectiveParticipantsCount,
   getEventDetailPath,
   getVisibleMeetingUrl,
   isEventPast,
@@ -109,6 +110,59 @@ describe("Event Past/Upcoming Status", () => {
     assert.deepEqual(
       filterAndSortEvents(sample, "all", nowMs).map((e) => e.id),
       ["up-soon", "up-late", "past-forced-future", "past-recent", "past-old"]
+    );
+  });
+
+  it("valide participantsCount (entier >= 0 ou null) et calcule le nombre effectif de participants", () => {
+    const baseEvent = {
+      title: "Forum Passé 2025",
+      description: "Édition archivée du forum de l'entrepreneur en Casamance.",
+      location: "Ziguinchor",
+      startDate: "2025-11-10T09:00",
+      isPast: true,
+    };
+
+    assert.equal(
+      createEventSchema.parse({ ...baseEvent, participantsCount: 120 })
+        .participantsCount,
+      120
+    );
+    assert.equal(
+      createEventSchema.parse({ ...baseEvent, participantsCount: 0 })
+        .participantsCount,
+      0
+    );
+    assert.equal(
+      createEventSchema.parse({ ...baseEvent, participantsCount: null })
+        .participantsCount,
+      null
+    );
+    assert.equal(updateEventSchema.parse({ participantsCount: 85 }).participantsCount, 85);
+
+    assert.equal(
+      createEventSchema.safeParse({ ...baseEvent, participantsCount: -5 }).success,
+      false
+    );
+    assert.equal(
+      createEventSchema.safeParse({ ...baseEvent, participantsCount: 12.5 }).success,
+      false
+    );
+
+    assert.equal(
+      getEffectiveParticipantsCount({ participantsCount: 120, registrationCount: 8 }),
+      120
+    );
+    assert.equal(
+      getEffectiveParticipantsCount({ participantsCount: 0, registrationCount: 8 }),
+      0
+    );
+    assert.equal(
+      getEffectiveParticipantsCount({ participantsCount: null, registrationCount: 8 }),
+      8
+    );
+    assert.equal(
+      getEffectiveParticipantsCount({ participantsCount: undefined, registrationCount: 3 }),
+      3
     );
   });
 });

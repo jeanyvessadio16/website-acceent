@@ -38,9 +38,7 @@ export const metadata = createPageMetadata({
   keywords: [
     "ACCEENT",
     "Association ACCEENT",
-    "Association ACCEENT Ziguinchor",
     "ACCEENT Ziguinchor",
-    "ACCEENT Santhiaba",
     "ACCEENT Sénégal",
     "ACCEENT Casamance",
     "ONG ACCEENT",

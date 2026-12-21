@@ -68,6 +68,7 @@ export default async function AdminEvenementsPage({
     capacity: ev.capacity,
     published: ev.published,
     isPast: ev.isPast,
+    participantsCount: ev.participantsCount,
     createdById: ev.createdById,
     registrations: ev.registrations.map((r) => ({
       id: r.id,

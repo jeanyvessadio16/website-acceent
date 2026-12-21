@@ -109,7 +109,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-5">
       {feedback && (
         <div
           className={`max-w-3xl mx-auto flex items-center gap-3 p-4 rounded-2xl border text-sm font-medium ${
@@ -128,12 +128,12 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
       )}
 
       {/* Filtres */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3 rounded-3xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs">
         <div className="flex flex-wrap items-center justify-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
           <button
             type="button"
             onClick={() => setTimeFilter("all")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               timeFilter === "all"
                 ? "bg-[#836182] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -144,7 +144,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
           <button
             type="button"
             onClick={() => setTimeFilter("upcoming")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               timeFilter === "upcoming"
                 ? "bg-[#836182] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -155,7 +155,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
           <button
             type="button"
             onClick={() => setTimeFilter("past")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               timeFilter === "past"
                 ? "bg-[#836182] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -169,7 +169,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
           <button
             type="button"
             onClick={() => setPoleFilter("ALL")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+            className={`px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${
               poleFilter === "ALL"
                 ? "bg-slate-900 text-white border-slate-900"
                 : "bg-white text-slate-600 border-slate-200 hover:border-[#836182]"
@@ -182,7 +182,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
               key={key}
               type="button"
               onClick={() => setPoleFilter(key)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                 poleFilter === key
                   ? "bg-slate-900 text-white border-slate-900"
                   : "bg-white text-slate-600 border-slate-200 hover:border-[#836182]"
@@ -210,7 +210,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((ev) => {
             const poleMeta = ev.pole ? PROGRAM_POLES[ev.pole] : null;
             const remaining =
@@ -237,7 +237,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
               >
                 <Link
                   href={detailPath}
-                  className="relative block h-48 w-full bg-slate-900 overflow-hidden"
+                  className="relative block h-40 sm:h-44 w-full bg-slate-900 overflow-hidden"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -282,9 +282,9 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                   </div>
                 </Link>
 
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2.5">
-                    <h3 className="text-lg font-bold text-slate-900 leading-snug">
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+                  <div className="space-y-2">
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug line-clamp-2">
                       <Link
                         href={detailPath}
                         className="hover:text-[#836182] transition-colors"
@@ -308,7 +308,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                       </span>
                     </div>
 
-                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-3">
+                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-2">
                       {ev.description}
                     </p>
 
@@ -321,7 +321,7 @@ export function PublicEventsList({ events, isAuthenticated }: PublicEventsListPr
                     </Link>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 space-y-2.5">
+                  <div className="pt-3 border-t border-slate-100 space-y-2">
                     {ev.myTicketCode ? (
                       <>
                         <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">

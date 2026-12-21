@@ -2,7 +2,6 @@ import { createPageMetadata } from "@/lib/seo";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { PublicEventsList, type PublicEventItem } from "@/components/events/PublicEventsList";
-import { FadeIn } from "@/components/shared/Animations";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { CalendarDays } from "lucide-react";
 import type { ProgramPoleKey } from "@/lib/constants/platform";
@@ -97,22 +96,21 @@ export default async function EvenementsPublicPage() {
           { name: "Événements", item: "/evenements" },
         ]}
       />
-      <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl space-y-10">
-          <FadeIn direction="up">
-            <div className="text-center max-w-3xl mx-auto space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#836182]/10 border border-[#836182]/20 text-[#836182] text-xs font-bold uppercase tracking-wider">
-                <CalendarDays className="size-3.5" />
-                <span>Agenda & Rencontres</span>
-              </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
-                Événements & Ateliers <span className="text-[#836182]">ACCEENT</span>
+      <div className="min-h-screen bg-slate-50/50 pt-3 pb-10 sm:pt-4 sm:pb-12">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl space-y-3 sm:space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+            <div className="flex items-center gap-2.5">
+              <span className="size-8 rounded-xl bg-[#836182]/10 border border-[#836182]/20 text-[#836182] flex items-center justify-center shrink-0">
+                <CalendarDays className="size-4" aria-hidden />
+              </span>
+              <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                Événements &amp; Ateliers <span className="text-[#836182]">ACCEENT</span>
               </h1>
-              <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-                Participez à nos rencontres, sessions de mentorat, ateliers pratiques et forums entrepreneuriaux à Ziguinchor et en ligne.
-              </p>
             </div>
-          </FadeIn>
+            <p className="text-slate-500 text-xs sm:text-sm">
+              Ateliers, forums et rencontres à Ziguinchor et en ligne
+            </p>
+          </div>
 
           <PublicEventsList events={items} isAuthenticated={Boolean(session)} />
         </div>

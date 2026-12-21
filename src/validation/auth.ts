@@ -8,6 +8,7 @@ import {
   SexeSchema,
   emailFieldSchema,
   phoneFieldSchema,
+  registrationEmailFieldSchema,
   requiredAgeFieldSchema,
 } from "./patterns";
 
@@ -50,7 +51,7 @@ export const registerSchema = z.object({
       "Le nom ne doit contenir que des lettres, espaces, tirets ou apostrophes."
     ),
 
-  email: emailFieldSchema,
+  email: registrationEmailFieldSchema,
 
   age: requiredAgeFieldSchema,
 

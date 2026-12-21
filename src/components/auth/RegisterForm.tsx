@@ -35,6 +35,8 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [passwordPreview, setPasswordPreview] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
+  const [formLoadedAt] = useState(() => Date.now());
+  const [honeypot, setHoneypot] = useState("");
 
   const {
     register,
@@ -43,6 +45,8 @@ export default function RegisterForm() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
+    mode: "onBlur",
+    reValidateMode: "onChange",
     defaultValues: {
       sexe: "HOMME",
       milieuResidence: "URBAIN",
@@ -53,7 +57,7 @@ export default function RegisterForm() {
 
   const onSubmit = async (data: RegisterInput) => {
     setServerError(null);
-    const result = await registerAction(data);
+    const result = await registerAction(data, { honeypot, formLoadedAt });
     if (!result.success) {
       setServerError(result.message);
       if (result.fieldErrors) {
@@ -87,6 +91,16 @@ export default function RegisterForm() {
         noValidate
         aria-label="Formulaire d'inscription"
       >
+        <input
+          type="text"
+          name="company_website"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="sr-only"
+        />
         {/* Ligne 1 : Prénom & Nom */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div className="space-y-1">

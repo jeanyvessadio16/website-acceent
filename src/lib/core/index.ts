@@ -32,6 +32,12 @@ export { generateAuthToken, hashAuthToken } from "./tokens";
 export { recordAuditLog, type RecordAuditParams } from "./audit";
 export { slugify, formatDateFr } from "./strings";
 export {
+  validateRegistrationEmail,
+  normalizeEmailForDuplicateCheck,
+  getCanonicalGmailLocalPart,
+  isGmailDomain,
+} from "./email-guard";
+export {
   deleteUserCompletely,
   type DeletedUserSummary,
   type CompleteUserDeletionResult,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isSafeUrl } from "@/lib/constants/platform";
+import { validateRegistrationEmail } from "@/lib/core/email-guard";
 
 // ─── Expressions régulières centralisées ─────────────────────────────────────
 
@@ -82,6 +83,18 @@ export const emailFieldSchema = z
   .max(254, "L'adresse e-mail ne peut pas dépasser 254 caractères.")
   .regex(EMAIL_REGEX, "Format d'adresse e-mail invalide (ex: nom@domaine.org).")
   .pipe(z.email("L'adresse e-mail n'est pas valide."));
+
+export const registrationEmailFieldSchema = emailFieldSchema.superRefine(
+  (val, ctx) => {
+    const check = validateRegistrationEmail(val);
+    if (!check.valid) {
+      ctx.addIssue({
+        code: "custom",
+        message: check.reason ?? "Adresse e-mail non autorisée.",
+      });
+    }
+  }
+);
 
 export const phoneFieldSchema = z
   .string({

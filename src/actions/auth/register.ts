@@ -7,6 +7,7 @@ import type { MilieuResidence, Sexe } from "@/generated/prisma/client";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   checkDistributedRateLimit,
+  getCanonicalGmailLocalPart,
   getClientIp,
   getRequestOrigin,
   logger,
@@ -19,9 +20,35 @@ export interface RegisterActionResult {
   fieldErrors?: Partial<Record<keyof RegisterInput, string>>;
 }
 
+export interface RegisterAntiBotMeta {
+  honeypot?: string;
+  formLoadedAt?: number;
+}
+
 export async function registerAction(
-  data: RegisterInput
+  data: RegisterInput,
+  meta?: RegisterAntiBotMeta
 ): Promise<RegisterActionResult> {
+  if (meta?.honeypot && meta.honeypot.trim().length > 0) {
+    logger.warn("auth.register", "Soumission bot bloquée (honeypot)", {});
+    return {
+      success: false,
+      message: "Inscription refusée. Veuillez réessayer.",
+    };
+  }
+
+  if (
+    typeof meta?.formLoadedAt === "number" &&
+    Date.now() - meta.formLoadedAt < 1500
+  ) {
+    logger.warn("auth.register", "Soumission bot bloquée (délai trop court)", {});
+    return {
+      success: false,
+      message:
+        "Formulaire envoyé trop rapidement. Veuillez vérifier vos informations et réessayer.",
+    };
+  }
+
   const parsed = registerSchema.safeParse(data);
 
   if (!parsed.success) {
@@ -92,6 +119,26 @@ export async function registerAction(
           telephone: "Ce numéro de téléphone est déjà utilisé.",
         },
       };
+    }
+
+    const canonicalGmailLocal = getCanonicalGmailLocalPart(email);
+    if (canonicalGmailLocal) {
+      const aliasMatches = await prisma.$queryRaw<Array<{ id: string }>>`
+        SELECT id
+        FROM "public"."users"
+        WHERE lower(split_part(email, '@', 2)) IN ('gmail.com', 'googlemail.com')
+          AND replace(split_part(lower(split_part(email, '@', 1)), '+', 1), '.', '') = ${canonicalGmailLocal}
+        LIMIT 1
+      `;
+      if (aliasMatches.length > 0) {
+        return {
+          success: false,
+          message: "Un compte existe déjà avec cette adresse e-mail.",
+          fieldErrors: {
+            email: "Cette adresse e-mail (ou une variante Gmail) est déjà utilisée.",
+          },
+        };
+      }
     }
 
     const origin = await getRequestOrigin();

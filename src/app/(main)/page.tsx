@@ -188,7 +188,7 @@ export default async function Home() {
               asChild
               size="default"
               variant="ghost"
-              className="rounded-full px-6 sm:px-8 bg-orange-500 text-white hover:bg-orange-600 hover:text-white font-semibold text-xs sm:text-sm h-11 sm:h-12 shadow-lg"
+              className="rounded-full px-6 sm:px-8 bg-[#027F7F] text-white hover:bg-[#026666] hover:text-white border border-white/20 font-semibold text-xs sm:text-sm h-11 sm:h-12 shadow-lg transition-colors"
             >
               <a
                 target="_blank"

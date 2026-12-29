@@ -48,7 +48,7 @@ const NAV_END = [
   // Masqué temporairement
   // { label: "Actualités", href: "/actualites" },
   { label: "Événements", href: "/evenements" },
-  { label: "Notre espace", href: "/images" },
+  { label: "Notre espace", href: "/espace" },
 ] as const;
 
 const ACTIVE_SOCIAL_LINKS = mediaLinks.filter((link) => Boolean(link.href));

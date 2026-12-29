@@ -124,75 +124,70 @@ export default async function Home() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-slate-950/45"
         />
 
-        <div className="relative section-container z-10 flex flex-col items-start text-left text-white gap-5 sm:gap-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-semibold text-slate-100">
-            <MapPin className="size-3.5 text-[#d8b4d7]" aria-hidden />
-            <span>Ziguinchor • Casamance, Sénégal</span>
+        <div className="relative section-container z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 lg:gap-12 text-white">
+          <div className="flex flex-col items-start text-left gap-5 sm:gap-6 max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-semibold text-slate-100">
+              <MapPin className="size-3.5 text-[#d8b4d7]" aria-hidden />
+              <span>Ziguinchor • Casamance, Sénégal</span>
+            </div>
+
+            <h1
+              id="hero-heading"
+              className="max-w-3xl text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight drop-shadow-xs"
+            >
+              <span className="text-[#d8b4d7] font-extrabold">ACCEENT</span> : Éducation, Entrepreneuriat &amp; Numérique
+            </h1>
+
+            <p className="max-w-2xl text-slate-100 text-sm sm:text-base md:text-lg leading-relaxed">
+              <abbr
+                title="Action pour la Contribution Collective pour l'Éducation, l'Entrepreneuriat et le Numérique des Territoires"
+                className="no-underline font-semibold text-white"
+              >
+                ACCEENT
+              </abbr>{" "}
+              accompagne la jeunesse et les femmes de Ziguinchor à travers des
+              initiatives concrètes d&apos;éducation, d&apos;entrepreneuriat et d&apos;inclusion
+              numérique pour favoriser l&apos;autonomie et le développement local durable.
+            </p>
+
+            {/* Barre synthétique d'indicateurs */}
+            <dl className="grid grid-cols-3 gap-4 sm:gap-8 pt-4 mt-2 border-t border-white/15 max-w-xl w-full">
+              <div>
+                <dt className="text-[11px] sm:text-xs text-slate-200">Pôles d&apos;action</dt>
+                <dd className="text-xl sm:text-2xl font-extrabold text-white">3</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] sm:text-xs text-slate-200">Programmes actifs</dt>
+                <dd className="text-xl sm:text-2xl font-extrabold text-white">7</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] sm:text-xs text-slate-200">Ancrage local</dt>
+                <dd className="text-xl sm:text-2xl font-extrabold text-[#d8b4d7]">Santhiaba</dd>
+              </div>
+            </dl>
           </div>
 
-          <h1
-            id="hero-heading"
-            className="max-w-3xl text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight drop-shadow-xs"
+          <aside
+            aria-label="Découvrir le programme YEAH"
+            className="flex items-center justify-start lg:justify-end lg:self-center shrink-0"
           >
-            <span className="text-[#d8b4d7] font-extrabold">ACCEENT</span> : Éducation, Entrepreneuriat &amp; Numérique
-          </h1>
-
-          <p className="max-w-2xl text-slate-100 text-sm sm:text-base md:text-lg leading-relaxed">
-            <abbr
-              title="Action pour la Contribution Collective pour l'Éducation, l'Entrepreneuriat et le Numérique des Territoires"
-              className="no-underline font-semibold text-white"
-            >
-              ACCEENT
-            </abbr>{" "}
-            accompagne la jeunesse et les femmes de Ziguinchor à travers des
-            initiatives concrètes d&apos;éducation, d&apos;entrepreneuriat et d&apos;inclusion
-            numérique pour favoriser l&apos;autonomie et le développement local durable.
-          </p>
-
-          <div className="flex flex-row flex-wrap gap-3 pt-1">
-            <Button
-              asChild
-              size="default"
-              className="rounded-full px-5 sm:px-8 bg-primary text-white hover:bg-primary/90 font-semibold text-xs sm:text-sm h-10 sm:h-11 shadow-lg"
-            >
-              <Link href="/#domaines">Voir nos programmes</Link>
-            </Button>
-            <Button
-              asChild
-              size="default"
-              variant="outline"
-              className="rounded-full px-5 sm:px-8 bg-white/10 text-white hover:bg-white/20 border border-white/30 backdrop-blur-md font-semibold text-xs sm:text-sm h-10 sm:h-11"
-            >
-              <Link href="/auth/register">Rejoindre la communauté</Link>
-            </Button>
             <Button
               asChild
               size="default"
               variant="ghost"
-              className="rounded-full px-4 text-slate-200 hover:text-white hover:bg-white/10 font-semibold text-xs sm:text-sm h-10 sm:h-11"
+              className="rounded-full px-6 sm:px-8 bg-orange-500 text-white hover:bg-orange-600 hover:text-white font-semibold text-xs sm:text-sm h-11 sm:h-12 shadow-lg"
             >
-              <Link href="/evenements" className="inline-flex items-center gap-1.5">
-                <CalendarDays className="size-4" aria-hidden />
-                <span>Événements</span>
-              </Link>
+              <a
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.consortiumjeunessesenegal.org/yaakaar-jeunesse-entrepreneuriat/"
+                className="inline-flex items-center gap-2"
+              >
+                <span>Découvrir YEAH</span>
+                <ArrowRight className="size-4" aria-hidden />
+              </a>
             </Button>
-          </div>
-
-          {/* Barre synthétique d'indicateurs */}
-          <dl className="grid grid-cols-3 gap-4 sm:gap-8 pt-4 mt-2 border-t border-white/15 max-w-xl w-full">
-            <div>
-              <dt className="text-[11px] sm:text-xs text-slate-200">Pôles d&apos;action</dt>
-              <dd className="text-xl sm:text-2xl font-extrabold text-white">3</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] sm:text-xs text-slate-200">Programmes actifs</dt>
-              <dd className="text-xl sm:text-2xl font-extrabold text-white">7</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] sm:text-xs text-slate-200">Ancrage local</dt>
-              <dd className="text-xl sm:text-2xl font-extrabold text-[#d8b4d7]">Santhiaba</dd>
-            </div>
-          </dl>
+          </aside>
         </div>
 
         {/* Indicateur de scroll directement dans la section pour éviter tout chevauchement */}

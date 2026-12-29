@@ -62,14 +62,14 @@ export default function AtelierEntreprenariat() {
       >
         {/* 1. Présentation de l'atelier */}
         <FadeIn delay={0.1} direction="up">
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-10 md:p-12 text-center shadow-xs">
-            <span className="mb-4 inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-6 sm:p-10 text-center shadow-xs">
+            <span className="mb-2 text-xs font-bold uppercase tracking-wider text-primary block">
               Inspiration et Action
             </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
               À propos des ateliers d&apos;ACCEENT
             </h2>
-            <p className="mx-auto max-w-3xl text-slate-600 text-base sm:text-lg leading-relaxed">
+            <p className="mx-auto max-w-3xl text-slate-600 text-sm sm:text-base leading-relaxed">
               Cet atelier intensif est conçu pour stimuler la créativité et l&apos;innovation. Nous mettons à disposition des jeunes les outils et méthodes nécessaires pour passer de l&apos;idée à l&apos;action concrète.
             </p>
           </div>
@@ -89,7 +89,7 @@ export default function AtelierEntreprenariat() {
           <StaggerContainer delay={0.3} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {objectifs.map((obj, idx) => (
               <StaggerItem key={idx}>
-                <div className="group flex flex-col items-center text-center rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md h-full">
+                <div className="group flex flex-col items-center text-center rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-xs transition-all duration-200 hover:shadow-md hover:border-primary/30 h-full">
                   <div className="mb-4 inline-flex items-center justify-center rounded-xl bg-primary/10 px-3.5 py-1 text-xs font-bold text-primary">
                     0{idx + 1}
                   </div>

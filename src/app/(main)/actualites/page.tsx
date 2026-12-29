@@ -39,7 +39,7 @@ export default async function ActualitesPage() {
         ]}
       />
       <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl space-y-12">
+      <div className="section-container space-y-12">
         {/* Header Hero */}
         <FadeIn direction="up">
           <div className="text-center max-w-3xl mx-auto space-y-4">

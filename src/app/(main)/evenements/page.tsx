@@ -97,7 +97,7 @@ export default async function EvenementsPublicPage() {
         ]}
       />
       <div className="min-h-screen bg-slate-50/50 pt-3 pb-10 sm:pt-4 sm:pb-12">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl space-y-3 sm:space-y-4">
+        <div className="section-container space-y-3 sm:space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
             <div className="flex items-center gap-2.5">
               <span className="size-8 rounded-xl bg-[#836182]/10 border border-[#836182]/20 text-[#836182] flex items-center justify-center shrink-0">

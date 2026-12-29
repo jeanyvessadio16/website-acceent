@@ -9,13 +9,13 @@ export function FaqSection() {
 
   return (
     <div>
-      <div className="mb-6">
-        <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-3">
+      <div className="mb-5">
+        <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1.5">
           Questions fréquentes
         </span>
         <h3 className="text-xl sm:text-2xl font-bold text-slate-900">FAQ</h3>
       </div>
-      <div className="divide-y divide-slate-200 rounded-3xl border border-slate-200 overflow-hidden bg-white">
+      <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200/80 overflow-hidden bg-white shadow-xs">
         {questions.map((q) => (
           <div key={q.id}>
             <button

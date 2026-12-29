@@ -4,13 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { ChevronDown, Mail, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
+import { mediaLinks } from "@/data/footer/link-media";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 
 // Liens simples de navigation
-const NAV_SIMPLE = [{ label: "Accueil", href: "/" }] as const;
+const NAV_SIMPLE = [
+  { label: "Accueil", href: "/" },
+  { label: "À propos", href: "/about" },
+] as const;
 
 // Liens de domaine avec sous-programmes
 const NAV_DOMAINES = [
@@ -46,6 +50,8 @@ const NAV_END = [
   // { label: "Actualités", href: "/actualites" },
   { label: "Événements", href: "/evenements" },
 ] as const;
+
+const ACTIVE_SOCIAL_LINKS = mediaLinks.filter((link) => Boolean(link.href));
 
 // Composant dropdown desktop (ouverture au survol et au focus clavier)
 function DomainDropdown({
@@ -395,7 +401,7 @@ export default function Header() {
   const getNavLinkClass = (href: string) => {
     const isActive = pathname === href;
     return cn(
-      "relative px-2.5 py-2 text-sm font-medium transition-colors outline-none",
+      "relative inline-flex items-center px-2.5 py-2 text-sm font-medium transition-colors outline-none",
       isActive
         ? "text-primary font-semibold after:absolute after:bottom-0 after:left-2.5 after:right-2.5 after:h-0.5 after:bg-primary after:rounded-full"
         : "text-slate-600 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/50 rounded-md",
@@ -410,19 +416,72 @@ export default function Header() {
           scrolled ? "shadow-md" : "shadow-xs",
         )}
       >
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 flex h-16 sm:h-20 items-center justify-between gap-3 sm:gap-4">
+        {/* Barre supérieure : infos & réseaux sociaux ACCEENT */}
+        <div className="bg-slate-950 text-slate-200 border-b border-white/10">
+          <div className="section-container h-9 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-4 min-w-0">
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-slate-300 truncate">
+                <MapPin className="size-3.5 text-[#d8b4d7] shrink-0" aria-hidden />
+                <span>Ziguinchor, Sénégal</span>
+              </span>
+              <a
+                href="mailto:info@acceent.org"
+                className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors truncate"
+              >
+                <Mail className="size-3.5 text-[#d8b4d7] shrink-0" aria-hidden />
+                <span>info@acceent.org</span>
+              </a>
+              <a
+                href="tel:+221761417070"
+                className="hidden md:inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors shrink-0"
+              >
+                <Phone className="size-3.5 text-[#d8b4d7] shrink-0" aria-hidden />
+                <span>+221 76 141 70 70</span>
+              </a>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="hidden sm:inline text-[11px] font-medium text-slate-300">
+                Suivez ACCEENT :
+              </span>
+              <div className="flex items-center gap-1.5">
+                {ACTIVE_SOCIAL_LINKS.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Suivre ACCEENT sur ${social.name}`}
+                    title={social.name}
+                    className="grid size-6 place-items-center rounded-full bg-white/10 hover:bg-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d8b4d7]"
+                  >
+                    <Image
+                      src={social.icon}
+                      alt={social.name}
+                      width={14}
+                      height={14}
+                      className="size-3.5 object-contain brightness-0 invert"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="section-container flex h-16 sm:h-[4.5rem] items-center justify-between gap-3 sm:gap-4">
           {/* Logo */}
           <Link
             href="/"
-            className="relative flex w-40 sm:w-64 lg:w-80 xl:w-88 h-14 sm:h-20 lg:h-24 shrink-0 items-center transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+            className="flex shrink-0 items-center transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-1"
             aria-label="ACCEENT — Accueil"
           >
             <Image
-              src="/logo/logoACCEENT.png"
+              src="/logo/logo-acceent.png"
               alt="ACCEENT Ziguinchor"
-              fill
-              className="object-contain object-left scale-115 sm:scale-135 lg:scale-150 origin-left"
-              sizes="(max-width: 640px) 160px, (max-width: 1024px) 256px, 320px"
+              width={200}
+              height={56}
+              className="h-11 sm:h-13 w-auto object-contain brightness-0"
               priority
             />
           </Link>
@@ -502,8 +561,8 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Spacer matching fixed header height */}
-      <div className="h-16 sm:h-20 shrink-0" aria-hidden />
+      {/* Spacer matching fixed header height (h-9+border + h-16/h-[4.5rem]+border) */}
+      <div className="h-[102px] sm:h-[110px] shrink-0" aria-hidden />
 
       {/* Mobile Drawer Overlay */}
       <AnimatePresence>
@@ -546,16 +605,16 @@ export default function Header() {
               <div className="flex items-center justify-between px-5 h-16 border-b border-slate-100 shrink-0">
                 <Link
                   href="/"
-                  className="relative w-40 h-12"
+                  className="flex shrink-0 items-center"
                   onClick={closeMenu}
                   aria-label="ACCEENT — Accueil"
                 >
                   <Image
-                    src="/logo/logoACCEENT.png"
+                    src="/logo/logo-acceent.png"
                     alt="ACCEENT Ziguinchor"
-                    fill
-                    className="object-contain object-left scale-115 origin-left"
-                    sizes="160px"
+                    width={172}
+                    height={48}
+                    className="h-10 w-auto object-contain brightness-0"
                   />
                 </Link>
                 <Button

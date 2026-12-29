@@ -63,10 +63,10 @@ export default function TutTankPage() {
           <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 items-start">
             {/* Texte */}
             <div className="flex-1">
-              <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-2">
                 Éducation, famille et autonomie
               </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4 leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3 leading-tight">
                 À propos du programme TUT-TANK d&apos;ACCEENT
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
@@ -99,15 +99,15 @@ export default function TutTankPage() {
         {/* 2. Activités du programme — panel stepped */}
         <FadeIn delay={0.3} direction="up">
           <div>
-            <div className="mb-6">
-              <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-3">
+            <div className="mb-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1.5">
                 Ce que nous faisons
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
                 Activités du programme
               </h3>
             </div>
-            <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-slate-200 rounded-3xl overflow-hidden border border-slate-200">
+            <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-slate-200 rounded-2xl overflow-hidden border border-slate-200">
               {tuttankProgrammes.map((item, idx) => (
                 <StaggerItem key={item.id}>
                   <div className="bg-white h-full p-6 sm:p-8 flex flex-col gap-4">
@@ -133,7 +133,7 @@ export default function TutTankPage() {
         <FadeIn delay={0.35} direction="up">
           <div className="space-y-6">
             <div className="text-center sm:text-left">
-              <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1.5">
                 En images
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">

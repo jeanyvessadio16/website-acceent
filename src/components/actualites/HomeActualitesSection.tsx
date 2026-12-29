@@ -17,20 +17,20 @@ export function HomeActualitesSection({ posts }: HomeActualitesSectionProps) {
 
   return (
     <section
-      className="py-16 md:py-24 bg-slate-50/70 border-y border-slate-200/60"
+      className="py-14 md:py-20 bg-slate-50 border-y border-slate-200/70"
       aria-labelledby="home-actualites-heading"
     >
       <div className="section-container">
-        <FadeIn delay={0.1} direction="up" className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#836182]/10 border border-[#836182]/20 text-[#836182] text-xs font-bold uppercase tracking-wider">
-              <Newspaper className="size-3.5" />
+        <FadeIn delay={0.1} direction="up" className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-2xl space-y-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+              <Newspaper className="size-3.5" aria-hidden />
               <span>Actualités &amp; Publications</span>
-            </div>
-            <h2 id="home-actualites-heading" className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight">
+            </span>
+            <h2 id="home-actualites-heading" className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 tracking-tight">
               Les dernières actualités d&apos;ACCEENT
             </h2>
-            <p className="text-slate-600 text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Découvrez les récents évènements, projets et réalisations d&apos;ACCEENT sur le terrain à Ziguinchor.
             </p>
           </div>

@@ -103,7 +103,7 @@ export default async function Home() {
       {/* ── 1. HERO (LCP optimisé : rendu immédiat sans délai d'opacité) ─────── */}
       <section
         aria-labelledby="hero-heading"
-        className="relative w-full min-h-[calc(100dvh-5rem)] flex flex-col justify-center items-start overflow-hidden bg-slate-950 py-12 sm:py-16"
+        className="relative w-full min-h-[520px] sm:min-h-[580px] lg:min-h-[80dvh] lg:max-h-[760px] flex flex-col justify-center items-start overflow-hidden bg-slate-950 py-14 sm:py-16"
       >
         <Image
           src="/team/team.jpeg"
@@ -204,114 +204,37 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── 2. QUI SOMMES-NOUS ──────────────────────────────────────────────── */}
-      <section
-        aria-labelledby="presentation-heading"
-        className="py-16 md:py-24 bg-white"
-      >
-        <div className="section-container">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <FadeIn delay={0.1} direction="right" className="space-y-5">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                Qui sommes-nous ?
-              </span>
-              <h2
-                id="presentation-heading"
-                className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight leading-tight"
-              >
-                ACCEENT, un ancrage territorial fort au service de Ziguinchor
-              </h2>
-              <p className="text-slate-600 text-base leading-relaxed">
-                Basée au quartier Santhiaba à Ziguinchor, l&apos;association ACCEENT
-                s&apos;investit dans l&apos;éducation, l&apos;entrepreneuriat et le numérique.
-                Notre démarche est ancrée dans la réalité locale pour répondre aux
-                besoins concrets des jeunes et des femmes.
-              </p>
-              <p className="text-slate-600 text-base leading-relaxed">
-                À travers des programmes pratiques, de l&apos;accompagnement à la création
-                d&apos;activité et du renforcement de capacités, ACCEENT œuvre pour un
-                développement inclusif et autonome.
-              </p>
-
-              <ul className="space-y-2 text-sm text-slate-500" aria-label="Coordonnées ACCEENT">
-                <li className="flex items-center gap-2">
-                  <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
-                  Quartier Santhiaba, Ziguinchor, Sénégal
-                </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="size-4 shrink-0 text-primary" aria-hidden />
-                  <a href="mailto:info@acceent.org" className="hover:text-primary transition-colors">
-                    info@acceent.org
-                  </a>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Phone className="size-4 shrink-0 text-primary" aria-hidden />
-                  <a href="tel:+221761417070" className="hover:text-primary transition-colors">
-                    +221 76 141 70 70
-                  </a>
-                </li>
-              </ul>
-
-              <div>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="rounded-full border-slate-300 text-slate-800 hover:bg-slate-50 font-medium"
-                >
-                  <Link href="/about" className="inline-flex items-center gap-2">
-                    En savoir plus sur notre histoire
-                    <ArrowRight className="size-4" aria-hidden />
-                  </Link>
-                </Button>
-              </div>
-            </FadeIn>
-
-            <FadeIn delay={0.15} direction="left">
-              <div className="relative h-[340px] sm:h-[420px] w-full overflow-hidden rounded-2xl border border-slate-200/80 shadow-md">
-                <Image
-                  src="/images/aboutacceent.jpeg"
-                  alt="L'équipe ACCEENT à Ziguinchor"
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                />
-              </div>
-            </FadeIn>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 3. DOMAINES D'INTERVENTION ──────────────────────────────────────── */}
+      {/* ── 2. DOMAINES D'INTERVENTION ──────────────────────────────────────── */}
       <section
         id="domaines"
         aria-labelledby="domaines-heading"
-        className="bg-slate-50 py-16 md:py-24 border-y border-slate-200/60"
+        className="bg-white py-14 md:py-20"
       >
         <div className="section-container">
-          <FadeIn delay={0.1} direction="up" className="mb-12 max-w-2xl">
+          <FadeIn delay={0.1} direction="up" className="mb-10 max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Notre action
+              Nos piliers
             </span>
             <h2
               id="domaines-heading"
-              className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight mt-1 mb-3"
+              className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 tracking-tight mt-1 mb-3"
             >
               Les 3 domaines d&apos;intervention d&apos;ACCEENT
             </h2>
-            <p className="text-slate-600 text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Trois piliers complémentaires portés par ACCEENT pour accompagner durablement les
               parcours d&apos;apprentissage, d&apos;insertion et d&apos;initiative à Ziguinchor.
             </p>
           </FadeIn>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8" delay={0.15}>
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6" delay={0.15}>
             {list_domaines.map((domaine, index) => {
               const Icon = domaineIcons[index];
               return (
                 <StaggerItem key={domaine.id}>
                   <Link
                     href={domaine.page}
-                    className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs h-full flex flex-col hover:shadow-md hover:-translate-y-1 transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-primary"
+                    className="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs h-full flex flex-col hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-primary"
                     aria-label={`Découvrir le domaine ${domaine.nom} — ACCEENT`}
                   >
                     <article className="h-full flex flex-col">
@@ -325,7 +248,7 @@ export default async function Home() {
                         />
                         <div
                           aria-hidden
-                          className="absolute top-4 left-4 bg-slate-950/80 backdrop-blur-xs text-white text-xs font-bold px-3 py-1 rounded-full"
+                          className="absolute top-3.5 left-3.5 bg-slate-950/80 backdrop-blur-xs text-white text-xs font-bold px-2.5 py-1 rounded-full"
                         >
                           0{index + 1}
                         </div>
@@ -346,7 +269,7 @@ export default async function Home() {
                         </p>
 
                         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all duration-200 mt-auto pt-1">
-                          Voir les programmes
+                          Découvrir le pôle
                           <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />
                         </span>
                       </div>
@@ -359,24 +282,101 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ── 3. QUI SOMMES-NOUS ──────────────────────────────────────────────── */}
+      <section
+        aria-labelledby="presentation-heading"
+        className="py-14 md:py-20 bg-slate-50 border-y border-slate-200/70"
+      >
+        <div className="section-container">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <FadeIn delay={0.1} direction="right" className="space-y-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                Qui sommes-nous ?
+              </span>
+              <h2
+                id="presentation-heading"
+                className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 tracking-tight leading-tight"
+              >
+                ACCEENT, un ancrage territorial fort au service de Ziguinchor
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                Basée au quartier Santhiaba à Ziguinchor, l&apos;association ACCEENT
+                s&apos;investit dans l&apos;éducation, l&apos;entrepreneuriat et le numérique.
+                Notre démarche est ancrée dans la réalité locale pour répondre aux
+                besoins concrets des jeunes et des femmes.
+              </p>
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                À travers des programmes pratiques, de l&apos;accompagnement à la création
+                d&apos;activité et du renforcement de capacités, ACCEENT œuvre pour un
+                développement inclusif et autonome.
+              </p>
+
+              <ul className="space-y-2 pt-1 text-sm text-slate-600" aria-label="Coordonnées ACCEENT">
+                <li className="flex items-center gap-2.5">
+                  <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+                  Quartier Santhiaba, Ziguinchor, Sénégal
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Mail className="size-4 shrink-0 text-primary" aria-hidden />
+                  <a href="mailto:info@acceent.org" className="hover:text-primary transition-colors">
+                    info@acceent.org
+                  </a>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Phone className="size-4 shrink-0 text-primary" aria-hidden />
+                  <a href="tel:+221761417070" className="hover:text-primary transition-colors">
+                    +221 76 141 70 70
+                  </a>
+                </li>
+              </ul>
+
+              <div className="pt-2">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-full border-slate-300 bg-white text-slate-800 hover:border-primary/40 hover:text-primary font-semibold"
+                >
+                  <Link href="/about" className="inline-flex items-center gap-2">
+                    En savoir plus sur ACCEENT
+                    <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </Button>
+              </div>
+            </FadeIn>
+
+            <FadeIn delay={0.15} direction="left">
+              <div className="relative h-[320px] sm:h-[400px] w-full overflow-hidden rounded-2xl border border-slate-200/80 shadow-sm">
+                <Image
+                  src="/images/aboutacceent.jpeg"
+                  alt="L'équipe ACCEENT à Ziguinchor"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                />
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
       {/* ── 4. NOS ACTIONS SUR LE TERRAIN ───────────────────────────────────── */}
       <section
         id="actions"
         aria-labelledby="actions-heading"
-        className="bg-white py-16 md:py-24"
+        className="bg-white py-14 md:py-20"
       >
         <div className="section-container">
-          <FadeIn delay={0.1} direction="up" className="mb-12 max-w-2xl">
+          <FadeIn delay={0.1} direction="up" className="mb-10 max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Activités réelles
+              Sur le terrain
             </span>
             <h2
               id="actions-heading"
-              className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight mt-1 mb-3"
+              className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 tracking-tight mt-1 mb-3"
             >
               Les actions d&apos;ACCEENT sur le terrain
             </h2>
-            <p className="text-slate-600 text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               Aperçu des formations, ateliers et accompagnements menés par ACCEENT
               avec les habitants et acteurs locaux de la Casamance.
             </p>
@@ -388,8 +388,8 @@ export default async function Home() {
           >
             {list_actions.map((action) => (
               <StaggerItem key={action.id}>
-                <article className="group bg-slate-50 border border-slate-200/70 rounded-xl overflow-hidden h-full flex flex-col hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200">
-                  <div className="relative h-44 w-full overflow-hidden bg-slate-200 flex-shrink-0">
+                <article className="group bg-white border border-slate-200/80 rounded-2xl overflow-hidden h-full flex flex-col shadow-xs hover:shadow-md hover:border-primary/30 transition-all duration-200">
+                  <div className="relative h-40 w-full overflow-hidden bg-slate-100 flex-shrink-0">
                     <Image
                       src={action.src}
                       alt={action.alt}
@@ -399,10 +399,10 @@ export default async function Home() {
                     />
                   </div>
                   <div className="p-4 flex flex-col flex-grow">
-                    <h3 className="text-base font-bold text-slate-900 mb-1.5">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
                       {action.title}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
                       {action.description}
                     </p>
                   </div>
@@ -411,25 +411,25 @@ export default async function Home() {
             ))}
           </StaggerContainer>
 
-          <FadeIn delay={0.25} direction="up" className="mt-12 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <FadeIn delay={0.2} direction="up" className="mt-10 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <Button
                 asChild
                 size="lg"
-                className="rounded-full px-7 bg-primary text-white hover:bg-primary/90 font-semibold shadow-xs transition-all hover:scale-[1.02]"
+                className="rounded-full px-7 bg-primary text-white hover:bg-primary/90 font-semibold shadow-xs"
               >
-                <Link href="/education">
-                  <span>Découvrir l&apos;ensemble de nos programmes</span>
+                <Link href="/evenements">
+                  <span>Voir nos événements</span>
                 </Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="rounded-full px-7 border-slate-300 bg-white text-slate-800 hover:bg-slate-50 font-semibold shadow-2xs hover:border-primary/50 transition-all"
+                className="rounded-full px-7 border-slate-300 bg-white text-slate-800 hover:border-primary/40 hover:text-primary font-semibold"
               >
                 <Link href="/contact">
-                  <span>Participer ou devenir partenaire</span>
+                  <span>Devenir partenaire</span>
                 </Link>
               </Button>
             </div>
@@ -446,7 +446,7 @@ export default async function Home() {
       {/* ── 5. PARTENAIRES ──────────────────────────────────────────────────── */}
       <section
         aria-labelledby="partenaires-heading"
-        className="py-16 bg-slate-50 border-t border-slate-200/60"
+        className="py-14 md:py-20 bg-white border-t border-slate-200/70"
       >
         <div className="section-container">
           <FadeIn delay={0.1} direction="up">
@@ -455,8 +455,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── 6. CONTACT (section unique, sans double padding) ────────────────── */}
-      <div id="contact-section">
+      {/* ── 6. CONTACT ──────────────────────────────────────────────────────── */}
+      <div id="contact-section" className="border-t border-slate-200/70">
         <Contact />
       </div>
     </>

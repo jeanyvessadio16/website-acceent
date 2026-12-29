@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  ArrowRight,
   Mail,
   MapPin,
   MessageSquare,
@@ -85,23 +84,23 @@ export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
   };
 
   return (
-    <section className="relative bg-slate-50 py-12 sm:py-16 md:py-24">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 md:px-10 relative z-10">
-        <div className="max-w-7xl mx-auto">
+    <section className="relative bg-slate-50 py-14 md:py-20">
+      <div className="section-container relative z-10">
+        <div>
           {/* Header */}
-          <FadeIn delay={0.1} direction="down" className="mb-8 sm:mb-12 text-center">
-            <span className="mb-3 inline-block rounded-full border border-slate-200 bg-white px-4 py-1 text-xs font-bold uppercase tracking-wider text-primary shadow-2xs">
+          <FadeIn delay={0.1} direction="down" className="mb-10 text-center space-y-2.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary block">
               Contact
             </span>
-            <HeadingTag className="mb-3 text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+            <HeadingTag className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-950 leading-tight">
               Contactez ACCEENT
             </HeadingTag>
-            <p className="mx-auto max-w-2xl text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed">
+            <p className="mx-auto max-w-2xl text-sm sm:text-base text-slate-600 leading-relaxed">
               Une question sur les programmes ou les activités d&apos;ACCEENT à Ziguinchor ? N&apos;hésitez pas à nous écrire ou à nous contacter directement.
             </p>
           </FadeIn>
 
-          <div className="grid items-stretch gap-6 sm:gap-8 lg:grid-cols-12">
+          <div className="grid items-stretch gap-6 lg:grid-cols-12">
             {/* Left Column: Info */}
             <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
               <FadeIn
@@ -182,32 +181,26 @@ export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
                   </StaggerContainer>
                 </div>
 
-                <div className="rounded-2xl border border-primary/10 bg-white/40 px-4 py-4 sm:px-6 sm:py-5 text-xs sm:text-sm font-semibold text-primary shadow-sm flex items-center gap-3 backdrop-blur-xl">
-                  <div className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                  </div>
-                  <span className="text-slate-700 flex items-center gap-1.5 leading-snug">
-                    <Clock size={14} className="text-slate-400 shrink-0" />
-                    Nous vous répondrons dans les 72 heures ouvrables.
-                  </span>
+                <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-xs sm:text-sm font-medium text-slate-700 shadow-xs flex items-center gap-3">
+                  <Clock size={16} className="text-primary shrink-0" aria-hidden />
+                  <span>Réponse sous 72 heures ouvrables par notre équipe.</span>
                 </div>
               </FadeIn>
             </div>
 
             {/* Right Column: Form */}
             <FadeIn
-              delay={0.4}
+              delay={0.3}
               direction="left"
               className="lg:col-span-7 h-full"
             >
-              <Card className="overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/90 shadow-[0_8px_40px_rgb(0,0,0,0.06)] backdrop-blur-2xl h-full p-0">
-                <CardContent className="p-5 sm:p-8 md:p-12">
-                  <div className="mb-6 sm:mb-8">
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1.5">
+              <Card className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs h-full p-0">
+                <CardContent className="p-6 sm:p-8 md:p-10">
+                  <div className="mb-6">
+                    <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-1.5">
                       Envoyez-nous un message
                     </h3>
-                    <p className="text-slate-500 text-sm sm:text-base leading-relaxed">
+                    <p className="text-slate-600 text-sm leading-relaxed">
                       Remplissez le formulaire, nous reviendrons vers vous avec
                       une réponse claire et personnalisée.
                     </p>
@@ -411,28 +404,18 @@ export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
                       <Button
                         type="submit"
                         disabled={isSubmitting}
-                        className="group relative w-full overflow-hidden rounded-xl bg-slate-900 px-6 py-3.5 sm:px-8 sm:py-6 font-bold text-white shadow-[0_8px_20px_rgb(0,0,0,0.12)] transition-all duration-300 hover:scale-[1.01] hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-75 h-12 sm:h-14"
+                        className="group w-full rounded-full bg-primary px-7 py-3 font-semibold text-white shadow-xs transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-75 h-12"
                       >
-                        <div className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-12deg)_translateX(-150%)] group-hover:duration-1000 group-hover:[transform:skew(-12deg)_translateX(150%)]">
-                          <div className="relative h-full w-8 bg-white/10" />
-                        </div>
-                        <span className="relative flex items-center justify-center text-sm sm:text-base">
+                        <span className="flex items-center justify-center text-sm sm:text-base">
                           {isSubmitting ? (
                             <span className="flex items-center gap-2">
-                              <div className="h-4 w-4 sm:h-5 sm:w-5 animate-spin rounded-full border-b-2 border-white" />
+                              <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white" />
                               Envoi en cours...
                             </span>
                           ) : (
                             <>
-                              <Send
-                                size={16}
-                                className="mr-2 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                              />
+                              <Send size={16} className="mr-2" />
                               Envoyer le message
-                              <ArrowRight
-                                size={16}
-                                className="ml-2 transition-transform duration-300 group-hover:translate-x-1"
-                              />
                             </>
                           )}
                         </span>

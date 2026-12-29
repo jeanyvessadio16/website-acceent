@@ -54,37 +54,35 @@ export default function ForumEntrepreneur() {
         ]}
       />
       <HeaderLayout {...programme}>
-        <section className="section-padding bg-slate-50/50 relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute -left-20 top-12 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
-            <div className="absolute -right-16 bottom-8 h-64 w-64 rounded-full bg-secondary/5 blur-3xl" />
-          </div>
-
-          <div className="section-container relative z-10">
-            <div className="mb-12 text-center">
-              <h2 className="text-fluid-h2 text-primary mb-4">
+        <section className="py-12 md:py-16 bg-white">
+          <div className="section-container space-y-10">
+            <div className="max-w-2xl mx-auto text-center space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block">
+                Temps forts
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-950">
                 Au programme du Forum ACCEENT
               </h2>
-              <p className="text-fluid-p text-slate-600 max-w-2xl mx-auto">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 Le Forum est conçu pour maximiser les opportunités de
                 collaboration et mettre en lumière les solutions locales.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-8">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {activities.map((item, idx) => (
                 <div
                   key={idx}
-                  className="group relative flex gap-5 overflow-hidden rounded-2xl border border-slate-200/60 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl md:p-8"
+                  className="flex gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6 shadow-xs transition-all duration-200 hover:bg-white hover:shadow-sm"
                 >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 transition-colors duration-300 group-hover:bg-primary/20">
-                    <item.icon className="h-7 w-7 text-primary" />
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <item.icon className="h-6 w-6" aria-hidden />
                   </div>
-                  <div>
-                    <h3 className="mb-2 text-fluid-h3 text-slate-900">
+                  <div className="space-y-1.5">
+                    <h3 className="text-lg font-bold text-slate-900">
                       {item.title}
                     </h3>
-                    <p className="text-fluid-p text-slate-600">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -92,19 +90,17 @@ export default function ForumEntrepreneur() {
               ))}
             </div>
 
-            <div className="mt-16">
-              <ProgrammeNavigationCta
-                currentProgrammeTitle="le Forum des Entrepreneurs & Acteurs Locaux"
-                parentDomaine={{ nom: "Entrepreneuriat", href: "/entreprenariat" }}
-                callToActionText="Ensemble, construisons l'avenir économique de Ziguinchor. Rejoignez-nous lors de la prochaine édition pour faire entendre votre voix, pitcher votre projet ou nouer des partenariats stratégiques."
-                primaryButtonText="Participer / Nous contacter"
-                primaryButtonHref="/contact"
-                relatedProgrammes={[
-                  { nom: "ACCEENT'INCUB", href: "/acceent-incub" },
-                  { nom: "Atelier Entrepreneuriat", href: "/atelier-entreprenariat" },
-                ]}
-              />
-            </div>
+            <ProgrammeNavigationCta
+              currentProgrammeTitle="le Forum des Entrepreneurs & Acteurs Locaux"
+              parentDomaine={{ nom: "Entrepreneuriat", href: "/entreprenariat" }}
+              callToActionText="Ensemble, construisons l'avenir économique de Ziguinchor. Rejoignez-nous lors de la prochaine édition pour faire entendre votre voix, pitcher votre projet ou nouer des partenariats stratégiques."
+              primaryButtonText="Participer / Nous contacter"
+              primaryButtonHref="/contact"
+              relatedProgrammes={[
+                { nom: "ACCEENT'INCUB", href: "/acceent-incub" },
+                { nom: "Atelier Entrepreneuriat", href: "/atelier-entreprenariat" },
+              ]}
+            />
           </div>
         </section>
       </HeaderLayout>

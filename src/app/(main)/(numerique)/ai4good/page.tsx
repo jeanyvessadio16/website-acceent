@@ -41,14 +41,14 @@ export default function AI4GoodPage() {
       text="Programme Numérique"
     >
       {/* 1. Engagement & Mission */}
-      <div className="grid gap-8 md:grid-cols-2 items-stretch">
+      <div className="grid gap-6 md:grid-cols-2 items-stretch">
         <FadeIn delay={0.1} direction="right">
-          <div className="relative overflow-hidden group rounded-3xl bg-white p-6 sm:p-10 border border-slate-200/80 shadow-xs h-full flex flex-col justify-between">
+          <div className="relative overflow-hidden group rounded-2xl bg-slate-50 p-6 sm:p-8 border border-slate-200/80 shadow-xs h-full flex flex-col justify-between">
             <div>
-              <span className="mb-4 inline-flex items-center justify-center rounded-xl bg-primary/10 px-3.5 py-1 text-xs font-bold text-primary">
+              <span className="mb-2 text-xs font-bold uppercase tracking-wider text-primary block">
                 Engagement
               </span>
-              <h3 className="text-2xl font-bold mb-3 text-slate-900">
+              <h3 className="text-xl sm:text-2xl font-bold mb-3 text-slate-900">
                 Notre engagement
               </h3>
               <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
@@ -59,12 +59,12 @@ export default function AI4GoodPage() {
         </FadeIn>
 
         <FadeIn delay={0.2} direction="left">
-          <div className="relative overflow-hidden group rounded-3xl bg-white p-6 sm:p-10 border border-slate-200/80 shadow-xs h-full flex flex-col justify-between">
+          <div className="relative overflow-hidden group rounded-2xl bg-slate-50 p-6 sm:p-8 border border-slate-200/80 shadow-xs h-full flex flex-col justify-between">
             <div>
-              <span className="mb-4 inline-flex items-center justify-center rounded-xl bg-primary/10 px-3.5 py-1 text-xs font-bold text-primary">
+              <span className="mb-2 text-xs font-bold uppercase tracking-wider text-primary block">
                 Mission
               </span>
-              <h3 className="text-2xl font-bold mb-3 text-slate-900">Notre mission</h3>
+              <h3 className="text-xl sm:text-2xl font-bold mb-3 text-slate-900">Notre mission</h3>
               <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
                 Nous nous engageons à rendre l’éducation à l’IA accessible à toutes et à tous, en particulier dans les régions où les opportunités restent limitées. Nous donnons aux jeunes les moyens d’apprendre, d’expérimenter et de collaborer grâce à des outils numériques pour résoudre des enjeux concrets.
               </p>
@@ -84,11 +84,11 @@ export default function AI4GoodPage() {
           </p>
         </FadeIn>
 
-        <StaggerContainer delay={0.4} className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <StaggerContainer delay={0.4} className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {ai4good.map((item, index) => {
             return (
               <StaggerItem key={item.id + index.toString()}>
-                <Card className="group relative overflow-hidden border-slate-200/80 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md h-full flex flex-col p-0">
+                <Card className="group relative overflow-hidden rounded-2xl border-slate-200/80 bg-white shadow-xs transition-all duration-200 hover:shadow-md hover:border-primary/30 h-full flex flex-col p-0">
                   <CardHeader className="pb-3 p-6">
                     <div className="mb-3 inline-flex items-center justify-center rounded-xl bg-primary/10 px-3 py-1 text-xs font-bold text-primary w-fit">
                       0{index + 1}
@@ -112,7 +112,7 @@ export default function AI4GoodPage() {
       {/* 3. Bandeau Festival AI4GOOD & Navigation */}
       <div className="space-y-6">
         <FadeIn delay={0.4} direction="up">
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xs">
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-6 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-xs">
             <div className="space-y-1 text-center sm:text-left">
               <span className="text-xs font-bold text-primary uppercase tracking-wider">
                 Site officiel

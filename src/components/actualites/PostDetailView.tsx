@@ -45,7 +45,7 @@ export function PostDetailView({ post }: PostDetailViewProps) {
 
   return (
     <>
-      <article className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl space-y-8">
+      <article className="section-container space-y-8">
         {/* Lien retour */}
         <FadeIn direction="up">
           <Link

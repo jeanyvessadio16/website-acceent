@@ -64,7 +64,7 @@ export default function About() {
       <div className="min-h-screen bg-slate-50">
         {/* 1. HERO SECTION */}
         <section
-          className="relative w-full h-[calc(100dvh-5rem)] flex flex-col justify-center items-start overflow-hidden bg-slate-900"
+          className="relative w-full min-h-[300px] sm:min-h-[360px] flex flex-col justify-center items-start overflow-hidden bg-slate-950 py-12 sm:py-16"
           aria-labelledby="hero-heading"
         >
           <div className="absolute inset-0 z-0">
@@ -74,59 +74,54 @@ export default function About() {
               fill
               priority
               sizes="100vw"
-              className="object-cover"
+              className="object-cover brightness-50"
             />
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-slate-950/75 backdrop-blur-[2px]" />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/55"
+          />
 
-          <div className="relative section-container py-4 sm:py-10 z-10 flex flex-col items-start justify-center text-left text-white space-y-3 sm:space-y-6">
-            <FadeIn delay={0.1} direction="down">
-              <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-200">
-                Association — Ziguinchor, Sénégal
-              </span>
-            </FadeIn>
+          <div className="relative section-container z-10 flex flex-col items-start justify-center text-left text-white space-y-4">
+            <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e6cfe5]">
+              Association — Ziguinchor, Sénégal
+            </span>
 
-            <FadeIn delay={0.2} direction="up">
-              <h1 id="hero-heading" className="max-w-4xl text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-                À propos d&apos;ACCEENT
-              </h1>
-            </FadeIn>
+            <h1 id="hero-heading" className="max-w-3xl text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-white leading-tight">
+              À propos d&apos;ACCEENT
+            </h1>
 
-            <FadeIn delay={0.3} direction="up">
-              <p className="max-w-2xl text-slate-200 text-xs sm:text-base md:text-lg leading-relaxed">
-                ACCEENT (Action pour la Contribution Collective pour l&apos;Éducation, l&apos;Entrepreneuriat et le Numérique des Territoires) est une association sénégalaise basée à Ziguinchor qui accompagne la jeunesse et les femmes vers l&apos;autonomie et le développement local durable.
-              </p>
-            </FadeIn>
+            <p className="max-w-2xl text-slate-200 text-sm sm:text-base leading-relaxed">
+              ACCEENT (Action pour la Contribution Collective pour l&apos;Éducation, l&apos;Entrepreneuriat et le Numérique des Territoires) est une association sénégalaise basée à Ziguinchor qui accompagne la jeunesse et les femmes vers l&apos;autonomie et le développement local durable.
+            </p>
 
-            <FadeIn delay={0.4} direction="up">
-              <div className="flex flex-row gap-2.5 sm:gap-4 pt-1 sm:pt-2">
-                <Button
-                  asChild
-                  size="default"
-                  className="rounded-full px-5 sm:px-8 bg-primary text-white hover:bg-primary/90 font-semibold text-xs sm:text-sm h-10 sm:h-11"
-                >
-                  <Link href="/contact">
-                    Nous contacter
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="default"
-                  className="rounded-full px-5 sm:px-8 bg-white/15 text-white hover:bg-white/25 border border-white/30 backdrop-blur-md font-semibold text-xs sm:text-sm h-10 sm:h-11 transition-colors shadow-xs"
-                >
-                  <Link href="#histoire">
-                    Notre Histoire
-                  </Link>
-                </Button>
-              </div>
-            </FadeIn>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Button
+                asChild
+                size="default"
+                className="rounded-full px-6 bg-primary text-white hover:bg-primary/90 font-semibold text-xs sm:text-sm h-10"
+              >
+                <Link href="/contact">
+                  Nous contacter
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="default"
+                className="rounded-full px-6 bg-white/10 text-white hover:bg-white/20 border border-white/25 backdrop-blur-md font-semibold text-xs sm:text-sm h-10 transition-colors"
+              >
+                <Link href="#histoire">
+                  Notre histoire
+                </Link>
+              </Button>
+            </div>
           </div>
         </section>
 
         {/* 2. NOTRE HISTOIRE & ANCRAGE */}
-        <section className="py-16 md:py-24 bg-white" id="histoire">
-          <div className="container mx-auto px-6 lg:px-8">
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+        <section className="py-14 md:py-20 bg-white" id="histoire">
+          <div className="section-container">
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <FadeIn delay={0.2} direction="right" className="lg:col-span-6">
                 <div className="relative rounded-2xl overflow-hidden shadow-md border border-slate-200">
                   <Image
@@ -177,9 +172,9 @@ export default function About() {
         </section>
 
         {/* 3. MISSION & VISION */}
-        <section className="py-16 md:py-24 bg-slate-900 text-white">
-          <div className="container mx-auto px-6 lg:px-8">
-            <StaggerContainer className="grid md:grid-cols-2 gap-8">
+        <section className="py-14 md:py-20 bg-slate-900 text-white">
+          <div className="section-container">
+            <StaggerContainer className="grid md:grid-cols-2 gap-6 lg:gap-8">
               <StaggerItem>
                 <div className="h-full p-8 rounded-2xl border border-white/10 bg-slate-800/80 flex flex-col justify-between">
                   <div>
@@ -216,16 +211,16 @@ export default function About() {
         </section>
 
         {/* 4. NOS VALEURS */}
-        <section className="py-16 md:py-24 bg-slate-50 border-b border-slate-200/60">
-          <div className="container mx-auto px-6 lg:px-8">
-            <FadeIn className="mb-12 max-w-3xl">
+        <section className="py-14 md:py-20 bg-slate-50 border-b border-slate-200/70">
+          <div className="section-container">
+            <FadeIn className="mb-10 max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
                 Principes directeurs
               </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mt-1 mb-3">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 mt-1 mb-2">
                 Nos valeurs
               </h2>
-              <p className="text-base text-slate-600 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 Trois piliers fondamentaux guident l&apos;ensemble de nos projets et partenariats.
               </p>
             </FadeIn>
@@ -253,25 +248,25 @@ export default function About() {
         </section>
 
         {/* 5. NOTRE ÉQUIPE */}
-        <section className="py-16 md:py-24 bg-white" id="equipe">
-          <div className="container mx-auto px-6 lg:px-8">
-            <FadeIn className="max-w-3xl mb-12">
+        <section className="py-14 md:py-20 bg-white" id="equipe">
+          <div className="section-container">
+            <FadeIn className="max-w-2xl mb-10">
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
                 Organisation
               </span>
-              <h2 className="text-3xl md:text-5xl font-bold text-slate-900 tracking-tight mt-1 mb-4">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 tracking-tight mt-1 mb-2">
                 Notre Équipe
               </h2>
-              <p className="text-base text-slate-600 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 Les membres engagés qui coordonnent, forment et accompagnent au quotidien les activités d&apos;ACCEENT.
               </p>
             </FadeIn>
 
-            <StaggerContainer className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <StaggerContainer className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {equipeAcceent.map((member) => (
                 <StaggerItem key={member.id}>
-                  <Card className="flex flex-col h-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
-                    <div className="aspect-square w-full relative overflow-hidden rounded-xl bg-slate-100">
+                  <Card className="flex flex-col h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs">
+                    <div className="aspect-[4/5] w-full relative overflow-hidden rounded-xl bg-slate-100">
                       <Image
                         src={member.photoProphile}
                         alt={member.nomComplet}
@@ -280,7 +275,7 @@ export default function About() {
                         sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
                       />
                     </div>
-                    <div className="pt-4 pb-2 px-1 flex flex-col flex-grow justify-between text-center">
+                    <div className="pt-3.5 pb-1.5 px-1 flex flex-col flex-grow justify-between text-center">
                       <h3 className="text-sm font-bold text-slate-900 leading-snug mb-1">
                         {member.nomComplet}
                       </h3>
@@ -296,34 +291,33 @@ export default function About() {
         </section>
 
         {/* 6. CALL TO ACTION & NAVIGATION */}
-        <section className="py-16 px-6 lg:px-8 bg-slate-50 border-t border-slate-200/60">
-          <FadeIn delay={0.2} direction="up" className="max-w-4xl mx-auto text-center space-y-6">
-            <div className="rounded-3xl bg-slate-900 px-6 py-12 md:px-12 md:py-14 text-white shadow-xl relative overflow-hidden">
-              <div className="pointer-events-none absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-              <div className="relative z-10">
-                <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
+        <section className="py-14 md:py-16 bg-slate-50 border-t border-slate-200/70">
+          <FadeIn delay={0.15} direction="up" className="section-container text-center">
+            <div className="rounded-2xl bg-slate-900 px-6 py-10 md:px-12 md:py-12 text-white shadow-sm relative overflow-hidden">
+              <div className="relative z-10 max-w-2xl mx-auto">
+                <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e6cfe5] mb-3">
                   Passez à l&apos;action
                 </span>
-                <h2 className="text-2xl md:text-4xl font-bold mb-4">
+                <h2 className="text-2xl sm:text-3xl font-bold mb-3">
                   Envie d&apos;échanger ou de vous investir avec nous ?
                 </h2>
-                <p className="text-base text-slate-300 mb-8 max-w-xl mx-auto leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-300 mb-7 leading-relaxed">
                   Rejoignez nos programmes à Ziguinchor, devenez bénévole ou partenaire, ou écrivez-nous pour toute question.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-3.5 justify-center items-center">
-                  <Button asChild size="lg" className="rounded-full bg-primary text-white hover:bg-primary/90 font-semibold px-8 shadow-sm">
+                <div className="flex flex-wrap gap-3 justify-center items-center">
+                  <Button asChild size="lg" className="rounded-full bg-primary text-white hover:bg-primary/90 font-semibold px-7">
                     <Link href="/contact">
                       Nous contacter
                     </Link>
                   </Button>
-                  <Button asChild size="lg" variant="outline" className="rounded-full border-black text-black hover:bg-white/15 backdrop-blur-md font-semibold px-8 shadow-2xs">
+                  <Button asChild size="lg" variant="outline" className="rounded-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white font-semibold px-7">
                     <Link href="/education">
                       Découvrir nos programmes
                     </Link>
                   </Button>
-                  <Button asChild size="lg" variant="outline" className="rounded-full border-black text-black hover:bg-white/10 font-medium px-6 shadow-2xs">
-                    <Link href="/actualites">
-                      Nos actualités
+                  <Button asChild size="lg" variant="outline" className="rounded-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white font-medium px-6">
+                    <Link href="/evenements">
+                      Nos événements
                     </Link>
                   </Button>
                 </div>

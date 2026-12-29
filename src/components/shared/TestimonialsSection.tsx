@@ -25,20 +25,20 @@ export function TestimonialsSection({
   return (
     <section
       aria-labelledby="testimonials-heading"
-      className="py-16 md:py-24 bg-white border-t border-slate-200/60"
+      className="py-14 md:py-20 bg-slate-50 border-t border-slate-200/70"
     >
-      <div className="section-container space-y-12">
-        <FadeIn delay={0.1} direction="up" className="text-center max-w-2xl mx-auto space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary">
+      <div className="section-container space-y-10">
+        <FadeIn delay={0.1} direction="up" className="text-center max-w-2xl mx-auto space-y-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-primary block">
             Témoignages
           </span>
           <h2
             id="testimonials-heading"
-            className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight"
+            className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 tracking-tight"
           >
             Ils témoignent de l&apos;impact ACCEENT
           </h2>
-          <p className="text-slate-600 text-base leading-relaxed">
+          <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
             Paroles de jeunes entrepreneurs, étudiantes et membres accompagnés dans les programmes ACCEENT à Ziguinchor.
           </p>
         </FadeIn>
@@ -59,7 +59,7 @@ export function TestimonialsSection({
 
             return (
               <StaggerItem key={t.id}>
-                <article className="h-full flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-slate-50/60 p-6 sm:p-7 shadow-xs hover:shadow-md transition-shadow">
+                <article className="h-full flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs hover:shadow-md transition-shadow">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1 text-amber-400">

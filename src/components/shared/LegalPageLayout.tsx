@@ -41,7 +41,7 @@ export function LegalPageLayout({
           aria-hidden
           className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-[#836182]/25 blur-3xl"
         />
-        <div className="section-container relative z-10 max-w-4xl space-y-5">
+        <div className="section-container relative z-10 space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#e6cfe5]">
             <HeaderIcon className="size-3.5" aria-hidden />
             <span>{badgeLabel}</span>
@@ -73,7 +73,7 @@ export function LegalPageLayout({
 
       {/* Sommaire + Articles */}
       <section className="py-12 sm:py-16">
-        <div className="section-container max-w-4xl space-y-8">
+        <div className="section-container space-y-8">
           {/* Sommaire rapide */}
           <nav
             aria-label="Sommaire"
@@ -117,14 +117,14 @@ export function LegalPageLayout({
                 {section.paragraphs.map((paragraph, pIdx) => (
                   <p
                     key={pIdx}
-                    className="text-sm sm:text-[15px] text-slate-600 leading-relaxed"
+                    className="max-w-4xl text-sm sm:text-[15px] text-slate-600 leading-relaxed"
                   >
                     {paragraph}
                   </p>
                 ))}
 
                 {section.bullets && section.bullets.length > 0 && (
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed pt-1">
+                  <ul className="max-w-4xl list-disc pl-5 space-y-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed pt-1">
                     {section.bullets.map((item, bIdx) => (
                       <li key={bIdx}>{item}</li>
                     ))}

@@ -88,10 +88,10 @@ export default async function NewsletterUnsubscribePage({
                 Retour à l&apos;accueil
               </Link>
             </Button>
-            <Button asChild variant="outline" className="rounded-full border-slate-300">
-              <Link href="/actualites">
+            <Button asChild variant="outline" className="w-full sm:w-auto rounded-full border-slate-300">
+              <Link href="/evenements">
                 <Mail className="size-4 mr-1.5" />
-                Voir les actualités
+                Voir les événements
               </Link>
             </Button>
           </div>

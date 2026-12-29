@@ -23,7 +23,7 @@ export default function HeaderLayout({
     <>
       <section
         className={cn(
-          "relative w-full h-[calc(100dvh-5rem)] flex flex-col justify-center items-start overflow-hidden bg-slate-900 text-white",
+          "relative w-full min-h-[300px] sm:min-h-[360px] flex flex-col justify-center items-start overflow-hidden bg-slate-950 text-white py-12 sm:py-16",
           className,
         )}
       >
@@ -35,45 +35,49 @@ export default function HeaderLayout({
               fill
               priority
               sizes="100vw"
-              className="object-cover"
+              className="object-cover brightness-50"
             />
           </div>
         ) : (
-          <div className="absolute inset-0 bg-slate-900" />
+          <div className="absolute inset-0 bg-slate-950" />
         )}
-        <div className="pointer-events-none absolute inset-0 bg-slate-950/75 backdrop-blur-[2px]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/55"
+        />
 
-        <div className="relative section-container py-4 sm:py-10 z-10 flex flex-col items-start justify-center text-left text-white space-y-3 sm:space-y-6">
+        <div className="relative section-container z-10 flex flex-col items-start justify-center text-left text-white space-y-4">
           {text ? (
-            <FadeIn delay={0.1} direction="down">
-              <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-200">
-                {text}
-              </span>
-            </FadeIn>
+            <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e6cfe5]">
+              {text}
+            </span>
           ) : null}
-          <FadeIn delay={0.2} direction="up">
-            <h1 className="max-w-4xl text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-              {title}
-            </h1>
-          </FadeIn>
-          <FadeIn delay={0.3} direction="up">
-            <p className="max-w-2xl text-slate-200 text-xs sm:text-base md:text-lg leading-relaxed">
-              {description}
-            </p>
-          </FadeIn>
+          <h1 className="max-w-3xl text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-white leading-tight">
+            {title}
+          </h1>
+          <p className="max-w-2xl text-slate-200 text-sm sm:text-base leading-relaxed">
+            {description}
+          </p>
           {highlights.length > 0 ? (
-            <StaggerContainer delay={0.4} className="grid w-full max-w-3xl grid-cols-1 gap-2.5 sm:gap-4 sm:grid-cols-3 pt-1 sm:pt-2">
-              {highlights.map((item) => (
-                <StaggerItem key={item.label}>
-                  <div className="rounded-2xl border border-white/20 bg-white/10 p-3 sm:p-4 shadow-xs backdrop-blur-md h-full">
-                    <p className="text-lg sm:text-xl font-bold text-white">
-                      {item.value}
-                    </p>
-                    <p className="mt-0.5 text-xs sm:text-sm text-slate-200 font-medium">{item.label}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
+            <FadeIn delay={0.1} direction="up" className="w-full max-w-3xl pt-2">
+              <StaggerContainer
+                delay={0.15}
+                className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3"
+              >
+                {highlights.map((item) => (
+                  <StaggerItem key={item.label}>
+                    <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-md h-full">
+                      <p className="text-base sm:text-lg font-bold text-white">
+                        {item.value}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-200 font-medium">
+                        {item.label}
+                      </p>
+                    </div>
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+            </FadeIn>
           ) : null}
         </div>
       </section>

@@ -1,7 +1,7 @@
 import { GoogleAnalytics } from '@next/third-parties/google'
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Inter } from "next/font/google";
+import { Inter, Lexend } from "next/font/google";
 import "./globals.css";
 import { rootMetadata } from "@/lib/seo";
 import { CookieBanner } from "@/components/shared/CookieBanner";
@@ -10,6 +10,12 @@ import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
 
 const inter = Inter({
   variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const lexend = Lexend({
+  variable: "--font-lexend",
   subsets: ["latin"],
   display: "swap",
 });
@@ -35,7 +41,7 @@ export default async function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${inter.variable} h-full antialiased overflow-x-hidden w-full max-w-full`}
+      className={`${inter.variable} ${lexend.variable} h-full antialiased overflow-x-hidden w-full max-w-full`}
     >
       <head>
         {/* Déclaration explicite pour les crawlers IA */}

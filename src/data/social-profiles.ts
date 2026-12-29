@@ -39,6 +39,6 @@ export const SOCIAL_PROFILES = {
 } as const;
 
 /** URLs pour schema.org `sameAs` et cohérence SEO */
-export const SOCIAL_SAME_AS = Object.values(SOCIAL_PROFILES).map(
-  (profile) => profile.url,
-);
+export const SOCIAL_SAME_AS = Object.values(SOCIAL_PROFILES)
+  .map((profile) => profile.url)
+  .filter(Boolean);

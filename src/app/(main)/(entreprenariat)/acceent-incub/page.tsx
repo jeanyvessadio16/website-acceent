@@ -47,14 +47,14 @@ export default function AcceentIncub() {
     >
       {/* 1. Présentation du programme */}
       <FadeIn delay={0.1} direction="up">
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-10 md:p-12 text-center shadow-xs">
-          <span className="mb-4 inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-6 sm:p-10 text-center shadow-xs">
+          <span className="mb-2 text-xs font-bold uppercase tracking-wider text-primary block">
             Incubation et Accompagnement
           </span>
-          <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 mb-4">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
             À propos d&apos;ACCEENT&apos;INCUB
           </h2>
-          <p className="mx-auto max-w-3xl text-slate-600 text-base sm:text-lg leading-relaxed">
+          <p className="mx-auto max-w-3xl text-slate-600 text-sm sm:text-base leading-relaxed">
             <strong>ACCEENT&apos;INCUB</strong> est un programme d&apos;incubation dédié aux jeunes porteurs et porteuses de projets de la région de Ziguinchor. Il a pour ambition de transformer des idées en initiatives concrètes, viables et porteuses de sens, en accompagnant les jeunes tout au long de leur parcours entrepreneurial. Le programme s&apos;adresse en priorité à des jeunes qui ont du potentiel mais manquent souvent de cadre, de conseils ou de ressources pour lancer et faire évoluer leur projet.
           </p>
         </div>
@@ -71,10 +71,10 @@ export default function AcceentIncub() {
           </p>
         </FadeIn>
 
-        <StaggerContainer delay={0.3} className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <StaggerContainer delay={0.3} className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {AtelierEntreprenariatProgrammes.map((item, idx) => (
             <StaggerItem key={item.id}>
-              <div className="group relative flex items-center gap-4 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
+              <div className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-200 hover:shadow-md hover:border-primary/30">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs font-bold text-primary">
                   0{idx + 1}
                 </div>
@@ -93,7 +93,7 @@ export default function AcceentIncub() {
       <FadeIn delay={0.35} direction="up">
         <div className="space-y-6">
           <div className="text-center sm:text-left">
-            <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1.5">
               En images
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">

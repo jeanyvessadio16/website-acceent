@@ -92,22 +92,28 @@ export default function Partenaire({ items }: PartenaireProps) {
   const durationSeconds = Math.max(24, Math.round(marqueeItems.length * 2.2));
 
   return (
-    <section className="space-y-8 rounded-4xl border border-slate-200/60 bg-white/90 p-6 shadow-xl shadow-slate-900/5 backdrop-blur-xl md:p-10">
-      <div className="mx-auto max-w-3xl text-center">
-        <h2 id="partenaires-heading" className="text-fluid-h2 text-slate-950 mb-4">
+    <div className="space-y-8">
+      <div className="mx-auto max-w-2xl text-center space-y-2.5">
+        <span className="text-xs font-bold uppercase tracking-wider text-primary block">
+          Écosystème
+        </span>
+        <h2
+          id="partenaires-heading"
+          className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-950 tracking-tight"
+        >
           Les partenaires d&apos;ACCEENT
         </h2>
-        <p className="mx-auto max-w-2xl text-fluid-p text-slate-600">
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
           Nos partenaires sont des acteurs clés qui soutiennent la mission d&apos;ACCEENT à Ziguinchor et en Casamance.
         </p>
       </div>
 
       <div
-        className="partner-marquee relative overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-slate-950/5 py-6"
+        className="partner-marquee relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-50 py-6"
         style={{ "--partner-speed": `${durationSeconds}s` } as CSSProperties}
       >
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-24 bg-gradient-to-r from-white to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24 bg-gradient-to-l from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 sm:w-20 bg-gradient-to-r from-slate-50 to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 sm:w-20 bg-gradient-to-l from-slate-50 to-transparent" />
 
         <div className="partner-track">
           <div className="partner-group">
@@ -126,6 +132,6 @@ export default function Partenaire({ items }: PartenaireProps) {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

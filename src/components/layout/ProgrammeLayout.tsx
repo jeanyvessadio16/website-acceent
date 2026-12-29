@@ -1,4 +1,3 @@
-import { FadeIn } from "@/components/shared/Animations";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -19,10 +18,10 @@ export default function ProgrammeLayout({
 }) {
   return (
     <>
-      {/* Section 1 — Hero */}
+      {/* Section 1 — Hero compact & lisible */}
       <section
         className={cn(
-          "relative w-full h-[calc(100dvh-5rem)] flex flex-col justify-center items-start overflow-hidden bg-slate-900 text-white",
+          "relative w-full min-h-[300px] sm:min-h-[340px] flex flex-col justify-center items-start overflow-hidden bg-slate-950 text-white py-12 sm:py-16",
           className,
         )}
       >
@@ -33,39 +32,34 @@ export default function ProgrammeLayout({
               alt={titre}
               fill
               priority
-              className="object-cover"
+              className="object-cover brightness-50"
               sizes="100vw"
             />
           </div>
         )}
-        <div className="pointer-events-none absolute inset-0 bg-slate-950/75 backdrop-blur-[2px]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/55"
+        />
 
-        <div className="relative section-container py-4 sm:py-10 z-10 flex flex-col items-start justify-center text-left text-white space-y-3 sm:space-y-6">
+        <div className="relative section-container z-10 flex flex-col items-start justify-center text-left text-white space-y-3.5">
           {text ? (
-            <FadeIn delay={0.1} direction="down">
-              <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-200">
-                {text}
-              </span>
-            </FadeIn>
+            <span className="inline-block rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#e6cfe5]">
+              {text}
+            </span>
           ) : null}
-          <FadeIn delay={0.2} direction="up">
-            <h1 className="max-w-4xl text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-              {titre}
-            </h1>
-          </FadeIn>
-          <FadeIn delay={0.3} direction="up">
-            <p className="max-w-2xl text-slate-200 text-xs sm:text-base md:text-lg leading-relaxed">
-              {description}
-            </p>
-          </FadeIn>
+          <h1 className="max-w-3xl text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-white leading-tight">
+            {titre}
+          </h1>
+          <p className="max-w-2xl text-slate-200 text-sm sm:text-base leading-relaxed">
+            {description}
+          </p>
         </div>
       </section>
 
-      {/* Section 2 — Main Content Body */}
-      <section className="relative bg-slate-50 py-16 md:py-24 border-t border-slate-200/60 overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(131,97,130,0.06),transparent_50%)]" />
-        
-        <div className="section-container relative z-10 space-y-12 md:space-y-16">
+      {/* Section 2 — Contenu essentiel */}
+      <section className="relative bg-white py-12 md:py-16 border-t border-slate-200/70">
+        <div className="section-container space-y-10 md:space-y-12">
           {children}
         </div>
       </section>

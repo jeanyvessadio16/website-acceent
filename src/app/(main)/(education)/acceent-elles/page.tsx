@@ -74,10 +74,10 @@ export default function AcceentEllesPage() {
         <FadeIn delay={0.1} direction="up">
           <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 items-start">
             <div className="flex-1">
-              <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-2">
                 Inclusion, éducation et autonomie
               </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4 leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-3 leading-tight">
                 À propos du programme ACCEENT-Elles
               </h2>
               <p className="text-slate-600 text-base leading-relaxed">
@@ -109,8 +109,8 @@ export default function AcceentEllesPage() {
 
         {/* 2. Approches */}
         <FadeIn delay={0.2} direction="up">
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-10 shadow-xs">
-            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-slate-50 p-6 sm:p-8 shadow-xs">
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-5">
               Nos approches
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -119,7 +119,7 @@ export default function AcceentEllesPage() {
                 return (
                   <div
                     key={item.id}
-                    className="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100"
+                    className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-slate-200/70"
                   >
                     {Icon && (
                       <div className="shrink-0 rounded-xl bg-primary/10 p-2.5 text-primary">
@@ -144,15 +144,15 @@ export default function AcceentEllesPage() {
         {/* 3. Composantes du programme */}
         <FadeIn delay={0.3} direction="up">
           <div>
-            <div className="mb-6">
-              <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-3">
+            <div className="mb-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1.5">
                 Structure du programme
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
                 Composantes du programme
               </h3>
             </div>
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-px bg-slate-200 rounded-3xl overflow-hidden border border-slate-200">
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-px bg-slate-200 rounded-2xl overflow-hidden border border-slate-200">
               {acceent4ellesComposants.map((composant, idx) => (
                 <StaggerItem key={composant.id}>
                   <div className="bg-white h-full p-6 sm:p-8 flex flex-col gap-5">
@@ -185,8 +185,8 @@ export default function AcceentEllesPage() {
         {/* 4. Témoignages */}
         <FadeIn delay={0.35} direction="up">
           <div>
-            <div className="mb-6">
-              <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-3">
+            <div className="mb-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1.5">
                 Paroles de bénéficiaires
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900">
@@ -197,7 +197,7 @@ export default function AcceentEllesPage() {
               {temoignages.map((t) => (
                 <div
                   key={t.id}
-                  className="relative flex flex-col gap-5 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs overflow-hidden"
+                  className="relative flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-slate-50 p-6 shadow-xs overflow-hidden"
                 >
                   <Quote
                     size={48}
@@ -226,8 +226,8 @@ export default function AcceentEllesPage() {
         {/* 5. Galerie photos */}
         <FadeIn delay={0.38} direction="up">
           <div>
-            <div className="mb-6">
-              <span className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-primary mb-3">
+            <div className="mb-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary block mb-1.5">
                 En images
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900">

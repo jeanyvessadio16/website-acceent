@@ -150,6 +150,19 @@ export default async function Home() {
               numérique pour favoriser l&apos;autonomie et le développement local durable.
             </p>
 
+            <div className="pt-1">
+              <Button
+                asChild
+                size="default"
+                className="rounded-full px-6 sm:px-8 bg-primary text-white hover:bg-primary/90 font-semibold text-xs sm:text-sm h-10 sm:h-11 shadow-lg"
+              >
+                <Link href="/about" className="inline-flex items-center gap-2">
+                  <span>En savoir plus</span>
+                  <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </Button>
+            </div>
+
             {/* Barre synthétique d'indicateurs */}
             <dl className="grid grid-cols-3 gap-4 sm:gap-8 pt-4 mt-2 border-t border-white/15 max-w-xl w-full">
               <div>

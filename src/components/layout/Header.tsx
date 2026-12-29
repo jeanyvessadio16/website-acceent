@@ -13,7 +13,6 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 // Liens simples de navigation
 const NAV_SIMPLE = [
   { label: "Accueil", href: "/" },
-  { label: "À propos", href: "/about" },
 ] as const;
 
 // Liens de domaine avec sous-programmes

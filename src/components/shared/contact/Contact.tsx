@@ -28,6 +28,15 @@ interface ContactProps {
   headingAs?: "h1" | "h2";
 }
 
+function getContactInputClass(hasError: boolean): string {
+  return cn(
+    "h-12 sm:h-11 w-full rounded-xl border px-4 py-2.5 text-base sm:text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
+    hasError
+      ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
+      : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
+  );
+}
+
 export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
   const HeadingTag = headingAs;
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -252,12 +261,7 @@ export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
                           aria-invalid={Boolean(errors.nomComplet)}
                           aria-describedby={errors.nomComplet ? "contact-nomComplet-error" : undefined}
                           placeholder="Votre nom complet"
-                          className={cn(
-                            "w-full rounded-xl border px-3.5 py-3 sm:px-4 sm:py-5 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
-                            errors.nomComplet
-                              ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
-                              : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
-                          )}
+                          className={getContactInputClass(Boolean(errors.nomComplet))}
                         />
                         <FormFieldError
                           id="contact-nomComplet-error"
@@ -297,12 +301,7 @@ export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
                           aria-invalid={Boolean(errors.email)}
                           aria-describedby={errors.email ? "contact-email-error" : undefined}
                           placeholder="votre@email.com"
-                          className={cn(
-                            "w-full rounded-xl border px-3.5 py-3 sm:px-4 sm:py-5 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
-                            errors.email
-                              ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
-                              : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
-                          )}
+                          className={getContactInputClass(Boolean(errors.email))}
                         />
                         <FormFieldError
                           id="contact-email-error"
@@ -343,12 +342,7 @@ export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
                         aria-invalid={Boolean(errors.telephone)}
                         aria-describedby={errors.telephone ? "contact-telephone-error" : undefined}
                         placeholder="+221 77 123 45 67"
-                        className={cn(
-                          "w-full rounded-xl border px-3.5 py-3 sm:px-4 sm:py-5 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
-                          errors.telephone
-                            ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
-                            : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",
-                        )}
+                        className={getContactInputClass(Boolean(errors.telephone))}
                       />
                       <FormFieldError
                         id="contact-telephone-error"
@@ -387,7 +381,7 @@ export default function Contact({ headingAs = "h2" }: ContactProps = {}) {
                         aria-describedby={errors.message ? "contact-message-error" : undefined}
                         placeholder="Décrivez votre demande ou votre question..."
                         className={cn(
-                          "min-h-[120px] sm:min-h-[140px] w-full rounded-xl resize-none border px-3.5 py-3 sm:px-4 sm:py-4 text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
+                          "min-h-[140px] w-full rounded-xl resize-none border px-4 py-3.5 text-base sm:text-sm text-slate-900 transition-all duration-300 placeholder:text-slate-400 bg-white/60 shadow-xs",
                           errors.message
                             ? "border-red-400 focus-visible:ring-red-400/25 focus-visible:border-red-500 bg-red-50/30"
                             : "border-slate-200 focus-visible:ring-primary/25 focus-visible:border-primary hover:border-slate-300 focus-visible:ring-2 focus-visible:outline-none",

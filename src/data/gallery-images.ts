@@ -31,30 +31,6 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     category: "INTERIEURS",
   },
   {
-    id: "espace-salon-causeries",
-    src: "/espace-acceent/WhatsApp Image 2026-12-29 at 15.30.15.jpeg",
-    title: "Espace convivial de lecture et d'échanges",
-    description:
-      "Un coin ouvert avec nattes et poufs où les jeunes, élèves et étudiants peuvent lire, réviser et partager leurs idées dans une atmosphère conviviale.",
-    category: "INTERIEURS",
-  },
-  {
-    id: "espace-grande-salle",
-    src: "/espace-acceent/WhatsApp Image 2026-12-29 at 13.58.43.jpeg",
-    title: "Grande salle polyvalente et d'ateliers",
-    description:
-      "Une salle lumineuse dédiée aux formations, conférences, ateliers pratiques et rencontres éducatives ouverts à la jeunesse du territoire.",
-    category: "INTERIEURS",
-  },
-  {
-    id: "espace-salle-reunion",
-    src: "/espace-acceent/WhatsApp Image 2026-12-29 at 15.28.58.jpeg",
-    title: "Salle de révision et de travail en groupe",
-    description:
-      "Une salle calme équipée d'une grande table et de fauteuils confortables pour préparer les examens, réviser en équipe et avancer sur des projets.",
-    category: "INTERIEURS",
-  },
-  {
     id: "espace-salle-formation",
     src: "/espace-acceent/WhatsApp Image 2026-12-29 at 13.58.45.jpeg",
     title: "Salle d'atelier et d'accompagnement",
@@ -77,5 +53,13 @@ export const GALLERY_IMAGES: GalleryImageItem[] = [
     description:
       "Un cadre verdoyant et paisible offrant aux élèves, étudiants et jeunes un lieu agréable pour étudier en plein air ou faire une pause.",
     category: "EXTERIEURS",
+  },
+  {
+    id: "espace-salle-reunion",
+    src: "/espace-acceent/WhatsApp Image 2026-12-29 at 15.28.58.jpeg",
+    title: "Salle de réunion de l'équipe ACCEENT",
+    description:
+      "Un espace calme et structuré dédié aux réunions de coordination de l'équipe d'ACCEENT, à la planification des programmes et aux échanges avec nos partenaires.",
+    category: "INTERIEURS",
   },
 ];

@@ -50,7 +50,7 @@ export function PostCard({ post, onImagePreview, onTagClick, index = 0 }: PostCa
     >
       <div className="group relative flex flex-col w-full bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-[#836182]/40 transition-all duration-300 overflow-hidden hover:-translate-y-1">
         {/* ── Conteneur d'image Haute Visibilité ── */}
-        <div className="relative h-60 w-full overflow-hidden bg-slate-900">
+        <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-slate-900">
           <Image
             src={imageSrc}
             alt={post.title}
@@ -96,15 +96,15 @@ export function PostCard({ post, onImagePreview, onTagClick, index = 0 }: PostCa
         </div>
 
         {/* ── Contenu texte de la carte ── */}
-        <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
+        <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+          <div className="space-y-2">
             <Link href={`/actualites/${post.id}`} className="block">
-              <h3 className="text-lg font-bold text-slate-900 leading-snug group-hover:text-[#836182] transition-colors line-clamp-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-[#836182] transition-colors line-clamp-2">
                 {post.title}
               </h3>
             </Link>
 
-            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-3">
+            <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-2">
               {post.content}
             </p>
 
@@ -133,7 +133,7 @@ export function PostCard({ post, onImagePreview, onTagClick, index = 0 }: PostCa
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
             <Link
               href={`/actualites/${post.id}`}
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#836182] group-hover:text-[#6d4c6c] transition-colors"

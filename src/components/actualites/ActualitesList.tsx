@@ -81,11 +81,11 @@ export function ActualitesList({ posts }: ActualitesListProps) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* ── Barre de recherche ─────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/90 backdrop-blur-md p-3 sm:p-4 rounded-3xl border border-slate-200/80 shadow-sm max-w-3xl mx-auto">
-        <div className="relative flex-1 w-full flex items-center gap-3 px-3">
-          <Search className="size-5 text-[#836182] shrink-0" />
+    <div className="space-y-3 sm:space-y-4">
+      {/* ── Barre compacte : recherche + filtres par catégorie ────────────── */}
+      <div className="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-1 min-w-0 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-1.5">
+          <Search className="size-4 text-[#836182] shrink-0" aria-hidden />
           <input
             type="search"
             value={searchTerm}
@@ -94,7 +94,7 @@ export function ActualitesList({ posts }: ActualitesListProps) {
               setCurrentPage(1);
             }}
             placeholder="Rechercher une actualité, un thème ou un #tag..."
-            className="w-full bg-transparent text-slate-800 text-sm placeholder:text-slate-400 outline-none font-medium"
+            className="w-full min-w-0 bg-transparent text-slate-800 text-xs sm:text-sm placeholder:text-slate-400 outline-none font-medium"
           />
           {searchTerm && (
             <button
@@ -103,57 +103,57 @@ export function ActualitesList({ posts }: ActualitesListProps) {
                 setSearchTerm("");
                 setCurrentPage(1);
               }}
-              className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              aria-label="Effacer la recherche"
+              className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer shrink-0"
             >
-              <X className="size-4" />
+              <X className="size-3.5" />
             </button>
           )}
+          <span className="text-[11px] font-semibold text-slate-600 shrink-0 bg-[#836182]/10 px-2.5 py-0.5 rounded-full border border-[#836182]/20">
+            {filteredPosts.length} article{filteredPosts.length > 1 ? "s" : ""}
+          </span>
         </div>
-        <div className="text-xs font-semibold text-slate-600 shrink-0 bg-[#836182]/10 px-3.5 py-1.5 rounded-full border border-[#836182]/20">
-          {filteredPosts.length} article{filteredPosts.length > 1 ? "s" : ""} trouvé{filteredPosts.length > 1 ? "s" : ""}
-        </div>
-      </div>
 
-      {/* ── Filtres par Catégorie & Tag actif ──────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={() => handleCategoryChange("ALL")}
-          className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
-            selectedCategory === "ALL"
-              ? "bg-[#836182] text-white border-[#836182] shadow-sm"
-              : "bg-white text-slate-600 border-slate-200 hover:border-[#836182]/40 hover:text-[#836182]"
-          }`}
-        >
-          Toutes les catégories
-        </button>
-
-        {(Object.keys(POST_CATEGORIES) as PostCategoryKey[]).map((key) => (
+        <div className="flex flex-wrap items-center justify-center lg:justify-end gap-1.5">
           <button
-            key={key}
             type="button"
-            onClick={() => handleCategoryChange(key)}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
-              selectedCategory === key
-                ? "bg-[#836182] text-white border-[#836182] shadow-sm"
+            onClick={() => handleCategoryChange("ALL")}
+            className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+              selectedCategory === "ALL"
+                ? "bg-[#836182] text-white border-[#836182] shadow-xs"
                 : "bg-white text-slate-600 border-slate-200 hover:border-[#836182]/40 hover:text-[#836182]"
             }`}
           >
-            {POST_CATEGORIES[key].label}
+            Toutes
           </button>
-        ))}
 
-        {selectedTag && (
-          <button
-            type="button"
-            onClick={() => setSelectedTag(null)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer hover:bg-slate-800"
-          >
-            <Tag className="size-3" />
-            <span>#{selectedTag}</span>
-            <X className="size-3.5" />
-          </button>
-        )}
+          {(Object.keys(POST_CATEGORIES) as PostCategoryKey[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => handleCategoryChange(key)}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                selectedCategory === key
+                  ? "bg-[#836182] text-white border-[#836182] shadow-xs"
+                  : "bg-white text-slate-600 border-slate-200 hover:border-[#836182]/40 hover:text-[#836182]"
+              }`}
+            >
+              {POST_CATEGORIES[key].label}
+            </button>
+          ))}
+
+          {selectedTag && (
+            <button
+              type="button"
+              onClick={() => setSelectedTag(null)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer hover:bg-slate-800"
+            >
+              <Tag className="size-3" />
+              <span>#{selectedTag}</span>
+              <X className="size-3" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ── Liste vide ou Grille d'articles ─────────────────────────────────── */}
@@ -180,7 +180,7 @@ export function ActualitesList({ posts }: ActualitesListProps) {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {paginatedPosts.map((post, index) => (
               <PostCard
                 key={post.id}

@@ -38,39 +38,33 @@ export default async function ActualitesPage() {
           { name: "Actualités", item: "/actualites" },
         ]}
       />
-      <div className="min-h-screen bg-slate-50/50 py-12 sm:py-16">
-      <div className="section-container space-y-12">
-        {/* Header Hero */}
-        <FadeIn direction="up">
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#836182]/10 border border-[#836182]/20 text-[#836182] text-xs font-bold uppercase tracking-wider">
-              <Newspaper className="size-3.5" />
-              <span>Actualités & Publications</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
-              Toutes les actualités <span className="text-[#836182]">ACCEENT</span>
+      <div className="min-h-screen bg-slate-50/50 pt-3 pb-10 sm:pt-4 sm:pb-12">
+      <div className="section-container space-y-3 sm:space-y-4">
+        {/* En-tête compact pour rendre les articles visibles dès le premier écran */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+          <div className="flex items-center gap-2.5">
+            <span className="size-8 rounded-xl bg-[#836182]/10 border border-[#836182]/20 text-[#836182] flex items-center justify-center shrink-0">
+              <Newspaper className="size-4" aria-hidden />
+            </span>
+            <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+              Actualités &amp; Publications <span className="text-[#836182]">ACCEENT</span>
             </h1>
-            <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-              Découvrez nos derniers articles, l&apos;avancement de nos projets et les réussites des jeunes et des femmes accompagnés à Ziguinchor.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/evenements"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-[#836182]/50 text-xs sm:text-sm font-semibold text-slate-700 hover:text-[#836182] shadow-2xs transition-all"
-              >
-                <CalendarDays className="size-4 text-[#836182]" />
-                <span>Vous cherchez un atelier ou un forum ? Voir nos événements</span>
-                <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
           </div>
-        </FadeIn>
+          <Link
+            href="/evenements"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#836182] transition-colors shrink-0"
+          >
+            <CalendarDays className="size-4 text-[#836182]" aria-hidden />
+            <span>Voir nos événements</span>
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
 
         {/* Liste des articles */}
-        <FadeIn direction="up" delay={0.15}>
-          <ActualitesList posts={posts} />
-        </FadeIn>
+        <ActualitesList posts={posts} />
 
+        {/* Bloc Newsletter & CTA */}
+        <div className="pt-6 sm:pt-8 space-y-6">
         {/* Bloc Newsletter */}
         <FadeIn direction="up" delay={0.2}>
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -141,6 +135,7 @@ export default async function ActualitesPage() {
             </div>
           </div>
         </FadeIn>
+        </div>
       </div>
     </div>
     </>

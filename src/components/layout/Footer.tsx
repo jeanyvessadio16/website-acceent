@@ -51,6 +51,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/actualites" className="text-sm text-slate-400 transition-colors hover:text-white">
+                  Actualités
+                </Link>
+              </li>
+              <li>
                 <Link href="/evenements" className="text-sm text-slate-400 transition-colors hover:text-white">
                   Événements
                 </Link>

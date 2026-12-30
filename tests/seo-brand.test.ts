@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import robots from "@/app/robots";
+import { siteRoutes } from "@/lib/seo";
 
 const ROOT = process.cwd();
 
@@ -101,5 +102,18 @@ describe("SEO & Mot-clé ACCEENT", () => {
       "utf8"
     );
     assert.match(contactPageSource, /headingAs="h1"/);
+  });
+
+  it("synchronise la route /espace dans siteRoutes et proxy.ts sans reliquat /images", () => {
+    const paths = siteRoutes.map((r) => r.path);
+    assert.equal(paths.includes("/espace"), true);
+    assert.equal(paths.includes("/images"), false);
+
+    const proxySource = fs.readFileSync(
+      path.join(ROOT, "src/proxy.ts"),
+      "utf8"
+    );
+    assert.match(proxySource, /"\/espace"/);
+    assert.equal(/"\/images"/.test(proxySource), false);
   });
 });

@@ -56,6 +56,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/espace" className="text-sm text-slate-400 transition-colors hover:text-white">
+                  Notre espace
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="text-sm text-slate-400 transition-colors hover:text-white">
                   Contact
                 </Link>

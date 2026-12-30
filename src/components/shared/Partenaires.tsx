@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Card } from "../ui/card";
 import { partenaires as staticPartenaires } from "@/data/partenaires";
-import { isOptimizableImageUrl } from "@/lib/constants/platform";
+import { isOptimizableImageUrl, isSafeUrl } from "@/lib/constants/platform";
 
 export interface PublicPartnerItem {
   id: string | number;
@@ -23,7 +23,9 @@ function PartnerCard({
   partenaire: PublicPartnerItem;
   isDuplicate?: boolean;
 }) {
-  const hasWebsite = Boolean(partenaire.website && partenaire.website !== "#");
+  const hasWebsite = Boolean(
+    partenaire.website && partenaire.website !== "#" && isSafeUrl(partenaire.website)
+  );
   const canOptimize = isOptimizableImageUrl(partenaire.logo);
 
   return (

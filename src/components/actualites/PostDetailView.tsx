@@ -7,7 +7,11 @@ import { Calendar, ArrowLeft, BookOpen, Clock, Maximize2, X, Share2, Check, Exte
 import { motion, AnimatePresence } from "framer-motion";
 import { FadeIn } from "@/components/shared/Animations";
 import { Button } from "@/components/ui/button";
-import { POST_CATEGORIES, type PostCategoryKey } from "@/lib/constants/platform";
+import {
+  POST_CATEGORIES,
+  isSafeUrl,
+  type PostCategoryKey,
+} from "@/lib/constants/platform";
 
 interface PostDetailViewProps {
   post: {
@@ -139,7 +143,7 @@ export function PostDetailView({ post }: PostDetailViewProps) {
             </div>
 
             {/* Block du lien externe s'il est renseigné */}
-            {post.link && (
+            {post.link && isSafeUrl(post.link) && (
               <div className="p-4 sm:p-6 rounded-2xl bg-[#836182]/5 border border-[#836182]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="size-10 rounded-xl bg-[#836182]/10 border border-[#836182]/20 flex items-center justify-center text-[#836182] shrink-0">

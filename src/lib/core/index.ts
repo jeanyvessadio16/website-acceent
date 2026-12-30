@@ -39,6 +39,7 @@ export {
 } from "./email-guard";
 export {
   deleteUserCompletely,
+  cleanupOrphanAuthUser,
   type DeletedUserSummary,
   type CompleteUserDeletionResult,
   type CompleteUserDeletionDeps,

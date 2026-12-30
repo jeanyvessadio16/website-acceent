@@ -7,6 +7,7 @@ import type { MilieuResidence, Sexe } from "@/generated/prisma/client";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   checkDistributedRateLimit,
+  cleanupOrphanAuthUser,
   getCanonicalGmailLocalPart,
   getClientIp,
   getRequestOrigin,
@@ -213,25 +214,31 @@ export async function registerAction(
       };
     }
 
-    const created = await prisma.user.create({
-      data: {
-        id: authData.user.id,
-        firstname,
-        lastname,
-        email,
-        password: null,
-        role: "USER",
-        age,
-        sexe: sexe as Sexe,
-        milieuResidence: milieuResidence as MilieuResidence,
-        telephone,
-        sdh,
-        emailVerifiedAt: authData.user.email_confirmed_at
-          ? new Date(authData.user.email_confirmed_at)
-          : null,
-      },
-      select: { id: true, email: true, role: true },
-    });
+    let created: { id: string; email: string; role: string };
+    try {
+      created = await prisma.user.create({
+        data: {
+          id: authData.user.id,
+          firstname,
+          lastname,
+          email,
+          password: null,
+          role: "USER",
+          age,
+          sexe: sexe as Sexe,
+          milieuResidence: milieuResidence as MilieuResidence,
+          telephone,
+          sdh,
+          emailVerifiedAt: authData.user.email_confirmed_at
+            ? new Date(authData.user.email_confirmed_at)
+            : null,
+        },
+        select: { id: true, email: true, role: true },
+      });
+    } catch (dbCreateError) {
+      await cleanupOrphanAuthUser(authData.user.id);
+      throw dbCreateError;
+    }
 
     registeredEmail = created.email;
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import prisma from "@/lib/prisma";
 import {
@@ -24,16 +25,17 @@ const poleIcons = {
 
 export default async function UserProgrammesPage() {
   const session = await getSession();
+  if (!session) {
+    redirect("/auth/login?callbackUrl=/dashboard/programmes");
+  }
 
   const [activePrograms, myApps] = await Promise.all([
     getActivePrograms(),
-    session
-      ? prisma.programApplication.findMany({
-          where: { userId: session.userId },
-          orderBy: { createdAt: "desc" },
-          select: { programSlug: true, status: true },
-        })
-      : Promise.resolve([]),
+    prisma.programApplication.findMany({
+      where: { userId: session.userId },
+      orderBy: { createdAt: "desc" },
+      select: { programSlug: true, status: true },
+    }),
   ]);
 
   const statusBySlug = new Map<string, ApplicationStatusKey>();

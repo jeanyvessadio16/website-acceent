@@ -4,7 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Calendar, ArrowRight, Clock, Maximize2, ExternalLink } from "lucide-react";
 import { motion } from "framer-motion";
-import { POST_CATEGORIES, type PostCategoryKey } from "@/lib/constants/platform";
+import {
+  POST_CATEGORIES,
+  isSafeUrl,
+  type PostCategoryKey,
+} from "@/lib/constants/platform";
 
 export interface PublishedPost {
   id: string;
@@ -138,7 +142,7 @@ export function PostCard({ post, onImagePreview, onTagClick, index = 0 }: PostCa
               <ArrowRight className="size-3.5 group-hover:translate-x-1 transition-transform" />
             </Link>
 
-            {post.link && (
+            {post.link && isSafeUrl(post.link) && (
               <a
                 href={post.link}
                 target="_blank"

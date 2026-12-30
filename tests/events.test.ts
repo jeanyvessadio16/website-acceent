@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {
   filterAndSortEvents,
   getEffectiveParticipantsCount,
@@ -164,5 +166,14 @@ describe("Event Past/Upcoming Status", () => {
       getEffectiveParticipantsCount({ participantsCount: undefined, registrationCount: 3 }),
       3
     );
+  });
+
+  it("filtre meetingUrl via getVisibleMeetingUrl sur /dashboard/evenements", () => {
+    const source = fs.readFileSync(
+      path.join(process.cwd(), "src/app/dashboard/evenements/page.tsx"),
+      "utf8"
+    );
+    assert.match(source, /getVisibleMeetingUrl\(/);
+    assert.equal(/meetingUrl:\s*ev\.meetingUrl\b/.test(source), false);
   });
 });

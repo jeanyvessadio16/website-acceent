@@ -20,7 +20,7 @@ const PUBLIC_ROUTES = [
   "/contact",
   "/actualites",
   "/evenements",
-  "/images",
+  "/espace",
   "/newsletter",
   "/education",
   "/tut-tank",

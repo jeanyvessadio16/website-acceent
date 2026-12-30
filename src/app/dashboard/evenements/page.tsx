@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { MemberEventsList } from "@/components/dashboard/MemberEventsList";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { getVisibleMeetingUrl } from "@/lib/core/events";
 import type { ProgramPoleKey } from "@/lib/constants/platform";
 
 export default async function MemberEvenementsPage() {
@@ -30,7 +31,7 @@ export default async function MemberEvenementsPage() {
     pole: (ev.pole as ProgramPoleKey) || null,
     location: ev.location,
     isOnline: ev.isOnline,
-    meetingUrl: ev.meetingUrl,
+    meetingUrl: getVisibleMeetingUrl(ev, Boolean(ev.registrations[0])),
     imageUrl: ev.imageUrl,
     startDateIso: ev.startDate.toISOString(),
     startDateFormatted: ev.startDate.toLocaleDateString("fr-FR", {

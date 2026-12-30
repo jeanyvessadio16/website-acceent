@@ -8,7 +8,6 @@ import {
   MapPin,
   Mail,
   Phone,
-  CalendarDays,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Partenaire from "@/components/shared/Partenaires";

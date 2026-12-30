@@ -10,7 +10,7 @@ export const metadata = createPageMetadata({
   title: "Notre espace — Campus ACCEENT ouvert aux jeunes, formations et révisions à Ziguinchor",
   description:
     "Découvrez le campus ACCEENT à Santhiaba (Ziguinchor) : un espace ouvert aux jeunes pour les formations, ateliers, travaux de groupe et révisions des élèves et étudiants.",
-  path: "/images",
+  path: "/espace",
   keywords: [
     "Notre espace ACCEENT",
     "campus ACCEENT Ziguinchor",
@@ -26,13 +26,13 @@ const HIGHLIGHTS = [
   { icon: BookOpen, label: "Révisions élèves & étudiants" },
 ] as const;
 
-export default function ImagesPage() {
+export default function EspacePage() {
   return (
     <>
       <BreadcrumbJsonLd
         items={[
           { name: "Accueil", item: "/" },
-          { name: "Notre espace", item: "/images" },
+          { name: "Notre espace", item: "/espace" },
         ]}
       />
       <div className="min-h-screen bg-slate-50/50 pt-4 pb-12 sm:pt-5 sm:pb-16">
